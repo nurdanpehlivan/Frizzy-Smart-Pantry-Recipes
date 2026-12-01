@@ -69,10 +69,10 @@ class FreshnessNotifier @Inject constructor(
                 names,
                 recipe.cookingTimeMinutes,
                 context.getString(mealType.labelRes),
-            )
+            ).capitalizeFirstLetter(locale)
         } else {
             title = context.getString(R.string.notification_expiring_title)
-            text = context.getString(R.string.notification_expiring_text, names)
+            text = context.getString(R.string.notification_expiring_text, names).capitalizeFirstLetter(locale)
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -105,7 +105,8 @@ class FreshnessNotifier @Inject constructor(
                 item.name.trim().let { if (locale.language == "de") it else it.lowercase(locale) }
             },
         )
-        val text = context.getString(R.string.notification_last_day_text, names)
+        // In some languages the sentence opens with the lower-cased names ("domates için ...").
+        val text = context.getString(R.string.notification_last_day_text, names).capitalizeFirstLetter(locale)
         val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)

@@ -3,13 +3,14 @@ package com.shelfie.app.presentation.common
 import com.shelfie.app.domain.model.Category
 import com.shelfie.app.domain.model.FoodNames
 import com.shelfie.app.domain.model.PantryItem
+import com.shelfie.app.presentation.designsystem.FoodIcons
 
 /**
- * The icon of a pantry item: the emoji the AI picked when it scanned the item, else one found
- * from its name, else its category's.
+ * The icon key of a pantry item: the emoji the AI picked when it scanned the item if it has a
+ * line icon (see [FoodIcons]), else one found from its name, else its category's.
  */
 val PantryItem.displayEmoji: String
-    get() = emoji ?: foodEmoji(name, category)
+    get() = emoji?.takeIf(FoodIcons::knows) ?: foodEmoji(name, category)
 
 /**
  * A specific emoji for a product name ("Tomatoes" → 🍅) instead of its category's (🥕), in the

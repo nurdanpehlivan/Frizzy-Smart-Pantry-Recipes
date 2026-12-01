@@ -3,7 +3,6 @@ package com.shelfie.app.presentation.dashboard.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import com.shelfie.app.domain.model.canFreeze
 import com.shelfie.app.domain.model.canMarkOpened
 import com.shelfie.app.presentation.common.item.EditItemSheet
 import com.shelfie.app.presentation.dashboard.DashboardIntent
+import com.shelfie.app.presentation.designsystem.FrizzyTonalButton
 import java.time.LocalDate
 
 /**
@@ -40,17 +40,17 @@ fun ItemEditSheet(item: PantryItem, onIntent: (DashboardIntent) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                QuickAction("½ " + stringResource(R.string.dashboard_action_use_half)) { onIntent(DashboardIntent.UseHalf(item.id)) }
+                QuickAction(stringResource(R.string.dashboard_action_use_half)) { onIntent(DashboardIntent.UseHalf(item.id)) }
                 when {
                     item.location == StorageLocation.FREEZER ->
-                        QuickAction("💧 " + stringResource(R.string.dashboard_action_thaw)) { onIntent(DashboardIntent.Thaw(item.id)) }
+                        QuickAction(stringResource(R.string.dashboard_action_thaw)) { onIntent(DashboardIntent.Thaw(item.id)) }
                     item.canFreeze ->
-                        QuickAction("❄ " + stringResource(R.string.dashboard_action_freeze)) { onIntent(DashboardIntent.Freeze(item.id)) }
+                        QuickAction(stringResource(R.string.dashboard_action_freeze)) { onIntent(DashboardIntent.Freeze(item.id)) }
                 }
                 if (item.canMarkOpened(today)) {
-                    QuickAction("📦 " + stringResource(R.string.dashboard_action_opened)) { onIntent(DashboardIntent.MarkOpened(item.id)) }
+                    QuickAction(stringResource(R.string.dashboard_action_opened)) { onIntent(DashboardIntent.MarkOpened(item.id)) }
                 }
-                QuickAction("🛒 " + stringResource(R.string.dashboard_action_add_to_list)) {
+                QuickAction(stringResource(R.string.dashboard_action_add_to_list)) {
                     onIntent(DashboardIntent.AddToShoppingList(item.id))
                 }
             }
@@ -65,7 +65,7 @@ fun ItemEditSheet(item: PantryItem, onIntent: (DashboardIntent) -> Unit) {
 
 @Composable
 private fun QuickAction(label: String, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick) {
+    FrizzyTonalButton(onClick = onClick) {
         Text(label, maxLines = 1)
     }
 }

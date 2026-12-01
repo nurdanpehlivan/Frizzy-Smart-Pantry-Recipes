@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,12 +40,14 @@ import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.WeekStatistics
 import com.shelfie.app.presentation.common.shortDateFormatter
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.theme.ChartPalette
 import com.shelfie.app.presentation.theme.chartPalette
 import kotlin.math.ceil
-import kotlin.math.max
 
 /**
- * Grouped bars per week: rescued and thrown away side by side on one shared y-axis. Tapping a
+ * One stacked bar per week: eaten at the bottom in green, thrown away on top in orange, so the
+ * bar's height is everything marked that week and the orange cap is the waste. Tapping a
  * week shows its exact numbers in the readout above; the latest week is selected at first.
  * Identity never rests on colour alone: a legend names both series and the readout spells
  * the numbers out.
@@ -61,9 +62,7 @@ fun WeeklyChart(weeks: List<WeekStatistics>, modifier: Modifier = Modifier) {
     var selected by rememberSaveable(weeks.size) { mutableIntStateOf(weeks.lastIndex) }
     val selectedWeek = weeks[selected.coerceIn(weeks.indices)]
 
-    val maxValue = weeks.maxOf { max(it.rescued, it.wasted) }
-    // Round the axis up to a tidy number so the gridlines land on whole items.
-    val axisMax = niceCeiling(maxValue)
+    val axisMax = stackedAxisMax(weeks)
 
     val rescuedLabel = stringResource(R.string.stats_legend_rescued)
     val wastedLabel = stringResource(R.string.stats_legend_wasted)
@@ -121,7 +120,7 @@ fun WeeklyChart(weeks: List<WeekStatistics>, modifier: Modifier = Modifier) {
                     },
             ) {
                 val slot = size.width / weeks.size
-                val barWidth = minOf(12.dp.toPx(), slot * 0.3f)
+                val barWidth = minOf(20.dp.toPx(), slot * 0.5f)
                 val gap = 2.dp.toPx()
                 val radius = 4.dp.toPx()
 
@@ -138,8 +137,7 @@ fun WeeklyChart(weeks: List<WeekStatistics>, modifier: Modifier = Modifier) {
                 }
                 weeks.forEachIndexed { index, week ->
                     val centre = slot * index + slot / 2
-                    drawBar(week.rescued, axisMax, centre - gap / 2 - barWidth, barWidth, radius, palette.rescued)
-                    drawBar(week.wasted, axisMax, centre + gap / 2, barWidth, radius, palette.wasted)
+                    drawStackedBar(week.rescued, week.wasted, axisMax, centre - barWidth / 2, barWidth, radius, gap, palette)
                 }
             }
         }
@@ -159,19 +157,40 @@ fun WeeklyChart(weeks: List<WeekStatistics>, modifier: Modifier = Modifier) {
     }
 }
 
-/** A bar with 4dp rounded top corners, square at the baseline; zero draws nothing. */
-private fun DrawScope.drawBar(value: Int, axisMax: Int, left: Float, width: Float, radius: Float, color: Color) {
-    if (value <= 0 || axisMax <= 0) return
-    val height = size.height * value / axisMax
-    val top = size.height - height
-    val r = minOf(radius, height, width / 2)
+/**
+ * A stacked bar: [bottom] from the baseline, [top] above it after a thin gap. Only the bar's top
+ * end is rounded; zero values draw nothing.
+ */
+private fun DrawScope.drawStackedBar(
+    bottom: Int,
+    top: Int,
+    axisMax: Int,
+    left: Float,
+    width: Float,
+    radius: Float,
+    gap: Float,
+    palette: ChartPalette,
+) {
+    if (axisMax <= 0) return
+    val unit = size.height / axisMax
+    val bottomHeight = bottom * unit
+    if (bottom > 0) segment(left, size.height - bottomHeight, width, bottomHeight, roundTop = top <= 0, radius, palette.rescued)
+    if (top > 0) {
+        val base = size.height - bottomHeight - if (bottom > 0) gap else 0f
+        val height = top * unit - if (bottom > 0) gap else 0f
+        if (height > 0f) segment(left, base - height, width, height, roundTop = true, radius, palette.wasted)
+    }
+}
+
+private fun DrawScope.segment(left: Float, top: Float, width: Float, height: Float, roundTop: Boolean, radius: Float, color: Color) {
+    val r = if (roundTop) minOf(radius, height, width / 2) else 0f
     val path = Path().apply {
         addRoundRect(
             RoundRect(
                 left = left,
                 top = top,
                 right = left + width,
-                bottom = size.height,
+                bottom = top + height,
                 topLeftCornerRadius = CornerRadius(r, r),
                 topRightCornerRadius = CornerRadius(r, r),
                 bottomLeftCornerRadius = CornerRadius.Zero,
@@ -185,11 +204,17 @@ private fun DrawScope.drawBar(value: Int, axisMax: Int, left: Float, width: Floa
 @Composable
 private fun LegendEntry(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.size(12.dp).background(color, RoundedCornerShape(3.dp)))
+        Box(modifier = Modifier.size(12.dp).background(color, FrizzyShapes.XS))
         Spacer(modifier = Modifier.width(6.dp))
         Text(text = label, style = MaterialTheme.typography.labelLarge)
     }
 }
+
+/**
+ * The y-axis top for stacked bars: the tallest week counts eaten and thrown away together,
+ * rounded up to a tidy number so the gridlines land on whole items.
+ */
+internal fun stackedAxisMax(weeks: List<WeekStatistics>): Int = niceCeiling(weeks.maxOfOrNull { it.rescued + it.wasted } ?: 0)
 
 /** Smallest even number ≥ [value] (at least 2), so the half gridline is a whole number. */
 internal fun niceCeiling(value: Int): Int {

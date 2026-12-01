@@ -1,31 +1,31 @@
 package com.shelfie.app.presentation.statistics
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,59 +34,99 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.PantryStatistics
 import com.shelfie.app.domain.model.StatisticsPeriod
-import com.shelfie.app.presentation.common.HighlightCard
+import com.shelfie.app.domain.model.WasteFreeStreak
+import com.shelfie.app.presentation.common.GlassIconButton
 import com.shelfie.app.presentation.common.ScreenHeader
 import com.shelfie.app.presentation.common.ShelfieCard
-import com.shelfie.app.presentation.common.emoji
 import com.shelfie.app.presentation.common.labelRes
 import com.shelfie.app.presentation.common.rememberMoneyFormat
-import com.shelfie.app.presentation.common.shelfieSegmentedColors
 import com.shelfie.app.presentation.common.shortDateFormatter
+import com.shelfie.app.presentation.designsystem.FrizzyLinkButton
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTabs
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.mascot.Frizzy
-import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.theme.chartPalette
-import com.shelfie.app.presentation.theme.extendedColors
 import java.text.NumberFormat
 
 @Composable
-fun StatisticsRoute(viewModel: StatisticsViewModel = hiltViewModel()) {
+fun StatisticsRoute(
+    onNavigateUp: (() -> Unit)? = null,
+    viewModel: StatisticsViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    StatisticsScreen(state = state, onPeriodSelected = viewModel::selectPeriod)
+    val streak by viewModel.streak.collectAsStateWithLifecycle()
+    StatisticsScreen(
+        state = state,
+        streak = streak,
+        onNavigateUp = onNavigateUp,
+        onPeriodSelected = viewModel::selectPeriod,
+        onAverageValueChange = viewModel::setAverageItemValue,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatisticsScreen(state: StatisticsUiState, onPeriodSelected: (StatisticsPeriod) -> Unit) {
+fun StatisticsScreen(
+    state: StatisticsUiState,
+    onPeriodSelected: (StatisticsPeriod) -> Unit,
+    onAverageValueChange: (Double) -> Unit = {},
+    /** Opened from the pantry's streak badge, so there is a way back; `null` hides the arrow. */
+    onNavigateUp: (() -> Unit)? = null,
+    /** The waste-free streak, shown above the period filter: it doesn't depend on it. */
+    streak: WasteFreeStreak.Summary? = null,
+) {
+    var breakdownName by rememberSaveable { mutableStateOf<String?>(null) }
+    val breakdown = ValueBreakdown.entries.firstOrNull { it.name == breakdownName }
+    val loaded = state.statistics
+    if (breakdown != null && loaded != null) {
+        ValueBreakdownSheet(
+            kind = breakdown,
+            stats = loaded,
+            onAverageValueChange = onAverageValueChange,
+            onDismiss = { breakdownName = null },
+        )
+    }
+
     Scaffold { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                .padding(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ScreenHeader(title = stringResource(R.string.stats_title))
-            // Filters sit in one row above everything they affect.
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                StatisticsPeriod.entries.forEachIndexed { index, period ->
-                    SegmentedButton(
-                        selected = state.period == period,
-                        onClick = { onPeriodSelected(period) },
-                        shape = SegmentedButtonDefaults.itemShape(index, StatisticsPeriod.entries.size),
-                        colors = shelfieSegmentedColors(),
-                        icon = {},
-                    ) { Text(stringResource(period.labelRes)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onNavigateUp != null) {
+                    GlassIconButton(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.action_navigate_up),
+                        onClick = onNavigateUp,
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
                 }
+                ScreenHeader(title = stringResource(R.string.stats_title), modifier = Modifier.weight(1f))
             }
+            streak?.let { StreakCard(it) }
+            // Filters sit in one row above everything they affect.
+            FrizzyTabs(
+                labels = StatisticsPeriod.entries.map { stringResource(it.labelRes) },
+                selectedIndex = StatisticsPeriod.entries.indexOf(state.period),
+                onSelect = { onPeriodSelected(StatisticsPeriod.entries[it]) },
+            )
 
             val stats = state.statistics
             if (stats == null) {
@@ -94,83 +134,143 @@ fun StatisticsScreen(state: StatisticsUiState, onPeriodSelected: (StatisticsPeri
                 return@Column
             }
 
-            HeroCard(stats)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile("♻", stats.rescuedCount.toString(), stringResource(R.string.stats_tile_rescued), Modifier.weight(1f))
-                StatTile("🗑", stats.wastedCount.toString(), stringResource(R.string.stats_tile_wasted), Modifier.weight(1f))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HeroNumber(stats)
+            // Nothing marked in this period: no list of zeros, just a way to a period with data.
+            if (stats.rescueRate == null) {
+                if (state.period != StatisticsPeriod.ALL_TIME) {
+                    FrizzyLinkButton(
+                        text = stringResource(R.string.stats_see_all_time),
+                        onClick = { onPeriodSelected(StatisticsPeriod.ALL_TIME) },
+                    )
+                }
+            } else {
+                // The period's numbers as one statement: label left, value right, like a bank's.
                 val currency = rememberMoneyFormat(stats.currencyCode)
-                StatTile("💰", currency.format(stats.estimatedSavings), stringResource(R.string.stats_tile_savings), Modifier.weight(1f))
-                StatTile("👩‍🍳", stats.cookedRecipeCount.toString(), stringResource(R.string.stats_tile_cooked), Modifier.weight(1f))
+                val weight = remember { NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 } }
+                ShelfieCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        StatRow(stringResource(R.string.stats_tile_rescued), stats.rescuedCount.toString())
+                        StatDivider()
+                        StatRow(stringResource(R.string.stats_tile_wasted), stats.wastedCount.toString())
+                        StatDivider()
+                        // Tappable: each opens what the amount is made of.
+                        StatRow(
+                            stringResource(R.string.stats_tile_savings),
+                            currency.format(stats.estimatedSavings),
+                            detail = stringResource(R.string.stats_savings_rescued, stats.savedCount),
+                            onClick = { breakdownName = ValueBreakdown.SAVED.name },
+                        )
+                        StatDivider()
+                        StatRow(
+                            stringResource(R.string.stats_tile_wasted_value),
+                            currency.format(stats.wastedValue),
+                            onClick = { breakdownName = ValueBreakdown.WASTED.name },
+                        )
+                        StatDivider()
+                        // What the saved food means beyond money; both are estimates, hence "≈".
+                        StatRow(stringResource(R.string.stats_tile_kg), "≈ ${weight.format(stats.savedKg)} kg")
+                        StatDivider()
+                        StatRow(stringResource(R.string.stats_tile_co2), "≈ ${weight.format(stats.co2AvoidedKg)} kg")
+                        StatDivider()
+                        StatRow(stringResource(R.string.stats_tile_cooked), stats.cookedRecipeCount.toString())
+                    }
+                }
             }
 
             ChartCard(stats)
 
             if (stats.topWastedCategories.isNotEmpty()) TopWastedCard(stats)
 
-            Text(
-                text = stringResource(R.string.stats_footnote),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-        }
-    }
-}
-
-/** The headline, on the evergreen hero: what share of the food that left the pantry was eaten. */
-@Composable
-private fun HeroCard(stats: PantryStatistics) {
-    val extended = MaterialTheme.extendedColors
-    val rate = stats.rescueRate
-    HighlightCard(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                // "%42" in Turkish, "42%" in English.
-                val percent = remember { NumberFormat.getPercentInstance() }
-                // With no data, sleepy Frizzy and the hint say it all; a lone dash would add nothing.
-                if (rate != null) {
-                    Text(text = percent.format(rate), style = MaterialTheme.typography.displayMedium)
-                }
+            // How the estimates are made: a quiet link, opened on demand rather than a paragraph.
+            var showMethod by rememberSaveable { mutableStateOf(false) }
+            FrizzyLinkButton(text = stringResource(R.string.stats_how_calculated), onClick = { showMethod = !showMethod })
+            AnimatedVisibility(visible = showMethod) {
                 Text(
-                    text = stringResource(if (rate == null) R.string.stats_hero_empty else R.string.stats_hero_caption),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = extended.onHeroVariant,
+                    text = stringResource(R.string.stats_footnote) + " " + stringResource(R.string.stats_impact_footnote),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
-            Spacer(modifier = Modifier.width(12.dp))
-            Frizzy(
-                mood = when {
-                    rate == null -> FrizzyMood.SLEEPY
-                    rate >= GOOD_RESCUE_RATE -> FrizzyMood.CELEBRATING
-                    rate >= OK_RESCUE_RATE -> FrizzyMood.HAPPY
-                    else -> FrizzyMood.WORRIED
-                },
-                size = 96.dp,
+        }
+    }
+}
+
+/**
+ * The headline, without a second card or mascot (the streak card above already has Frizzy):
+ * the share of food that left the pantry and was eaten, big, with a bar of the same share.
+ */
+@Composable
+private fun HeroNumber(stats: PantryStatistics) {
+    val rate = stats.rescueRate
+    val chart = MaterialTheme.chartPalette
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
+        // "%42" in Turkish, "42%" in English.
+        val percent = remember { NumberFormat.getPercentInstance() }
+        if (rate != null) {
+            Text(
+                text = percent.format(rate),
+                style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(
+            text = stringResource(if (rate == null) R.string.stats_hero_empty else R.string.stats_hero_caption),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (rate != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            // Eaten and thrown away side by side; decorative, the number says it.
+            Row(
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).clearAndSetSemantics { },
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                if (rate > 0f) Box(Modifier.weight(rate).fillMaxHeight().background(chart.rescued))
+                if (rate < 1f) Box(Modifier.weight(1f - rate).fillMaxHeight().background(chart.wasted))
+            }
+        }
+    }
+}
+
+/**
+ * One line of the statement: a short label, and under it an optional [detail] in small grey,
+ * so no label wraps. With [onClick], a chevron says it opens the breakdown.
+ */
+@Composable
+private fun StatRow(label: String, value: String, detail: String? = null, onClick: (() -> Unit)? = null) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = 52.dp)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(text = label.replaceFirstChar { it.titlecase() }, style = MaterialTheme.typography.bodyLarge)
+            if (detail != null) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Text(text = value, style = MaterialTheme.typography.titleMedium)
+        if (onClick != null) {
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = stringResource(R.string.stats_breakdown_open),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp).size(20.dp),
             )
         }
     }
 }
 
 @Composable
-private fun StatTile(icon: String, value: String, label: String, modifier: Modifier = Modifier) {
-    ShelfieCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = icon, style = MaterialTheme.typography.bodyLarge)
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(text = value, style = MaterialTheme.typography.headlineMedium, maxLines = 1)
-            Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
+private fun StatDivider() = HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
 /** Weekly chart with a table view of the same numbers for anyone who'd rather read them. */
 @Composable
@@ -185,7 +285,7 @@ private fun ChartCard(stats: PantryStatistics) {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { showTable = !showTable }) {
+                FrizzyTextButton(onClick = { showTable = !showTable }) {
                     Text(stringResource(if (showTable) R.string.stats_show_chart else R.string.stats_show_table))
                 }
             }
@@ -224,7 +324,7 @@ private fun TopWastedCard(stats: PantryStatistics) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "${category.emoji}  ${stringResource(category.labelRes)}",
+                            text = stringResource(category.labelRes),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f),
                         )
@@ -262,10 +362,6 @@ private fun TableCell(text: String, modifier: Modifier, header: Boolean = false)
         modifier = modifier.padding(vertical = 6.dp),
     )
 }
-
-/** Frizzy celebrates at 80 % eaten and worries below 50 %. */
-private const val GOOD_RESCUE_RATE = 0.8f
-private const val OK_RESCUE_RATE = 0.5f
 
 private val StatisticsPeriod.labelRes: Int
     get() = when (this) {

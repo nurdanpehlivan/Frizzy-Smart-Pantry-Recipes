@@ -18,15 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.Account
 import com.shelfie.app.presentation.common.LocalAppInfo
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyOutlinedButton
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 
 /** Minimum enforced by the server too (backend/src/auth.ts). */
 private const val MIN_PASSWORD_LENGTH = 8
@@ -68,13 +68,16 @@ fun ColumnScope.AccountSectionContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(onClick = onSignInClick, modifier = Modifier.fillMaxWidth()) {
+        FrizzyButton(onClick = onSignInClick, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.account_sign_in_or_register))
         }
         return
     }
 
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+    Avatar(email = account.email, size = 44)
+    Spacer(Modifier.width(12.dp))
     Column {
         Text(text = account.email, style = MaterialTheme.typography.titleSmall)
         Text(
@@ -88,8 +91,9 @@ fun ColumnScope.AccountSectionContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Button(onClick = onSyncNow, enabled = !isWorking, modifier = Modifier.weight(1f)) {
+        FrizzyButton(onClick = onSyncNow, enabled = !isWorking, modifier = Modifier.weight(1f)) {
             if (isWorking) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
@@ -97,13 +101,13 @@ fun ColumnScope.AccountSectionContent(
             Text(stringResource(R.string.account_sync_now))
         }
         Spacer(Modifier.width(8.dp))
-        OutlinedButton(onClick = { uriHandler.openUri(webPanelUrl) }, modifier = Modifier.weight(1f)) {
+        FrizzyOutlinedButton(onClick = { uriHandler.openUri(webPanelUrl) }, modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.account_open_web_panel))
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextButton(onClick = onSignOut, enabled = !isWorking) { Text(stringResource(R.string.account_sign_out)) }
-        TextButton(onClick = { confirmDelete = true }, enabled = !isWorking) {
+        FrizzyTextButton(onClick = onSignOut, enabled = !isWorking) { Text(stringResource(R.string.account_sign_out)) }
+        FrizzyTextButton(onClick = { confirmDelete = true }, enabled = !isWorking) {
             Text(stringResource(R.string.account_delete), color = MaterialTheme.colorScheme.error)
         }
     }
@@ -114,13 +118,13 @@ fun ColumnScope.AccountSectionContent(
             title = { Text(stringResource(R.string.account_delete_title)) },
             text = { Text(stringResource(R.string.account_delete_message)) },
             confirmButton = {
-                TextButton(onClick = {
+                FrizzyTextButton(onClick = {
                     confirmDelete = false
                     onDeleteAccount()
                 }) { Text(stringResource(R.string.account_delete_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(android.R.string.cancel)) }
+                FrizzyTextButton(onClick = { confirmDelete = false }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
@@ -214,7 +218,7 @@ fun AccountSheet(
                 )
             }
             if (mode == SheetMode.SIGN_IN) {
-                TextButton(
+                FrizzyTextButton(
                     onClick = { switchTo(SheetMode.RESET) },
                     modifier = Modifier.align(Alignment.End),
                 ) { Text(stringResource(R.string.account_forgot_password)) }
@@ -225,7 +229,7 @@ fun AccountSheet(
             if (infoRes != null) {
                 Text(stringResource(infoRes), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
             }
-            Button(onClick = submit, enabled = canSubmit, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            FrizzyButton(onClick = submit, enabled = canSubmit, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 if (isWorking) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
@@ -240,7 +244,7 @@ fun AccountSheet(
                     ),
                 )
             }
-            TextButton(
+            FrizzyTextButton(
                 onClick = { switchTo(if (mode == SheetMode.SIGN_IN) SheetMode.REGISTER else SheetMode.SIGN_IN) },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {

@@ -21,15 +21,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -45,9 +41,16 @@ import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.Recipe
 import com.shelfie.app.presentation.common.ShelfieCard
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyOutlinedButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.FrizzyTonalButton
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.recipe.CookingProgress
+import com.shelfie.app.presentation.theme.freshnessPalette
 
 /**
  * Focused, one-step-at-a-time view for cooking with messy hands: big text, one big
@@ -69,7 +72,7 @@ fun CookingMode(
     onSaveLeftovers: () -> Unit = {},
 ) {
     KeepScreenOn()
-    Column(modifier = modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
+    Column(modifier = modifier.fillMaxSize().padding(horizontal = FrizzySpacing.ScreenEdge, vertical = 12.dp)) {
         StepSegments(total = progress.totalSteps, completed = progress.completedSteps)
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -125,7 +128,7 @@ private fun StepContent(
         Spacer(modifier = Modifier.height(12.dp))
         ShelfieCard(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            shape = RoundedCornerShape(28.dp),
+            shape = FrizzyShapes.L,
         ) {
             Column(
                 modifier = Modifier
@@ -134,11 +137,13 @@ private fun StepContent(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
-                // Chef Frizzy keeps you company; the instruction stays the focus below.
-                Frizzy(mood = FrizzyMood.CHEF, size = 120.dp, modifier = Modifier.align(Alignment.CenterHorizontally))
-                Spacer(modifier = Modifier.height(24.dp))
-                StepNumber(number = number)
-                Spacer(modifier = Modifier.height(16.dp))
+                // Chef Frizzy keeps you company beside the number; the instruction gets the room.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StepNumber(number = number)
+                    Spacer(modifier = Modifier.weight(1f))
+                    Frizzy(mood = FrizzyMood.CHEF, size = 76.dp)
+                }
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = step.instruction,
                     style = MaterialTheme.typography.headlineSmall,
@@ -150,7 +155,7 @@ private fun StepContent(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Button(
+        FrizzyButton(
             onClick = onStepDone,
             modifier = Modifier.fillMaxWidth().height(64.dp),
         ) {
@@ -161,7 +166,7 @@ private fun StepContent(
                 style = MaterialTheme.typography.titleMedium,
             )
         }
-        TextButton(
+        FrizzyTextButton(
             onClick = onPreviousStep,
             enabled = index > 0,
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -195,7 +200,18 @@ private fun FinishedContent(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        if (rescuedCount > 0) {
+            Spacer(modifier = Modifier.height(12.dp))
+            val fresh = MaterialTheme.freshnessPalette.fresh
+            Surface(shape = CircleShape, color = fresh.container, contentColor = fresh.onContainer) {
+                Text(
+                    text = pluralStringResource(R.plurals.history_rescued, rescuedCount, rescuedCount),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = pluralStringResource(R.plurals.recipe_finished_subtitle, rescuedCount, rescuedCount),
             style = MaterialTheme.typography.bodyLarge,
@@ -205,18 +221,18 @@ private fun FinishedContent(
         Spacer(modifier = Modifier.height(32.dp))
         if (isCooked) {
             Text(
-                text = "✓ " + stringResource(R.string.recipe_cooked_done),
+                text = stringResource(R.string.recipe_cooked_done),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Button(onClick = onFinish, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            FrizzyButton(onClick = onFinish, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                 Text(stringResource(R.string.recipe_action_done))
             }
             Spacer(modifier = Modifier.height(8.dp))
             // Leftovers go to the fridge list, so they are eaten rather than forgotten.
-            FilledTonalButton(
+            FrizzyTonalButton(
                 onClick = onSaveLeftovers,
                 enabled = !leftoversSaved,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -227,7 +243,7 @@ private fun FinishedContent(
             }
         } else {
             // The point of the whole flow: the rescued items leave the pantry as eaten.
-            Button(
+            FrizzyButton(
                 onClick = onMarkCooked,
                 enabled = !isMarkingCooked,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -235,12 +251,12 @@ private fun FinishedContent(
                 Text(stringResource(R.string.recipe_action_cooked_use_up))
             }
             Spacer(modifier = Modifier.height(8.dp))
-            TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
+            FrizzyTextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.recipe_action_done))
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        OutlinedButton(onClick = onBackToRecipe, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        FrizzyOutlinedButton(onClick = onBackToRecipe, modifier = Modifier.fillMaxWidth().height(56.dp)) {
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = null,

@@ -16,16 +16,7 @@
 
     <!-- Dashboard -->
     <string name="dashboard_title">My pantry</string>
-    <plurals name="dashboard_summary_title">
-        <item quantity="one">%d product about to spoil</item>
-        <item quantity="other">%d products about to spoil</item>
-    </plurals>
-    <string name="dashboard_summary_ring_caption">use soon</string>
-    <string name="dashboard_filter_all">All %1$d</string>
-    <string name="dashboard_swipe_hint">Swipe right when eaten, left when thrown away.</string>
     <string name="dashboard_group_empty">Nothing in this group.</string>
-    <string name="dashboard_item_summary">%1$s %2$s · %3$s</string>
-    <string name="dashboard_badge_urgent">URGENT</string>
     <string name="dashboard_expires_today">Last day today</string>
     <string name="dashboard_expires_tomorrow">Tomorrow</string>
     <plurals name="dashboard_days_left">
@@ -40,15 +31,18 @@
     <string name="dashboard_action_wasted">Thrown away</string>
     <string name="dashboard_removed_consumed">%1$s marked as eaten</string>
     <string name="dashboard_removed_wasted">%1$s marked as thrown away</string>
+    <string name="dashboard_discard_expired">Throw away expired (%1$d)</string>
+    <string name="dashboard_discard_expired_title">Throw away expired items?</string>
+    <string name="dashboard_discard_expired_message">%1$d expired items will be marked as thrown away and leave your pantry.</string>
+    <string name="dashboard_discard_expired_confirm">Throw away</string>
+    <string name="dashboard_expired_discarded">Expired items thrown away: %1$d</string>
     <string name="dashboard_action_scan">Scan</string>
     <string name="dashboard_empty_title">Your pantry is empty</string>
     <string name="dashboard_empty_subtitle">Scan your fridge or pantry to start tracking what\'s about to spoil.</string>
     <string name="dashboard_error_update_failed">Couldn\'t update the product. Please try again.</string>
 
     <!-- Scanner -->
-    <string name="scanner_title">Scan your shelf</string>
-    <string name="scanner_idle_title">What\'s on your shelf?</string>
-    <string name="scanner_idle_subtitle">Take a photo of your fridge, pantry or receipt and we\'ll list the food in it for you.</string>
+    <string name="scanner_title">Add with a photo</string>
     <string name="scanner_action_take_photo">Take a photo</string>
     <string name="scanner_action_pick_photo">Choose from gallery</string>
     <string name="scanner_analyzing">Detecting products…</string>
@@ -59,7 +53,7 @@
     </plurals>
     <string name="scanner_review_hint">Tap a product to edit it, remove anything that\'s wrong.</string>
     <string name="scanner_review_empty">No products left to save. Try another photo.</string>
-    <string name="scanner_item_summary">%1$s %2$s · %3$s</string>
+    <string name="scanner_item_summary">%1$s %2$s, %3$s</string>
     <string name="scanner_item_expiry">Best before %1$s</string>
     <string name="scanner_action_edit_item">Edit %1$s</string>
     <string name="scanner_action_delete_item">Remove %1$s</string>
@@ -141,14 +135,8 @@
     <string name="dashboard_rescue_title">Turn them into a meal</string>
     <string name="dashboard_rescue_subtitle">A 15-minute recipe with what\'s about to spoil</string>
     <string name="dashboard_rescue_action">Get recipe</string>
-    <string name="dashboard_subtitle">Your fridge, freezer and pantry in one place</string>
-    <string name="dashboard_use_soon">Use soon</string>
     <string name="dashboard_quick_add">Quick add</string>
     <!-- Unit shown next to a big count, so it carries no number itself. -->
-    <plurals name="dashboard_product_count">
-        <item quantity="one">product</item>
-        <item quantity="other">products</item>
-    </plurals>
 
     <string name="error_daily_quota">Today\'s free AI quota is used up. It resets tomorrow, or you can enable billing in Google AI Studio.</string>
 
@@ -170,8 +158,8 @@
     <!-- Bottom navigation -->
     <string name="tab_pantry">Pantry</string>
     <string name="tab_recipes">Recipes</string>
+    <string name="tab_family">Family</string>
     <string name="tab_shopping">Shopping</string>
-    <string name="tab_statistics">Stats</string>
 
     <!-- Recipe: history actions -->
     <string name="recipe_action_favorite">Add to favourites</string>
@@ -211,8 +199,8 @@
     <string name="shopping_add">Add</string>
     <string name="shopping_suggestions">Recently ran out</string>
     <plurals name="shopping_to_buy">
-        <item quantity="one">To buy · %d</item>
-        <item quantity="other">To buy · %d</item>
+        <item quantity="one">%d item to buy</item>
+        <item quantity="other">%d items to buy</item>
     </plurals>
     <string name="shopping_empty">Your list is empty.</string>
     <string name="shopping_bought">Bought</string>
@@ -227,6 +215,14 @@
     <string name="stats_tile_rescued">eaten in time</string>
     <string name="stats_tile_wasted">thrown away</string>
     <string name="stats_tile_savings">estimated savings</string>
+    <string name="stats_savings_rescued">%1$d saved just in time</string>
+    <string name="stats_tile_wasted_value">thrown away (value)</string>
+    <string name="stats_breakdown_open">Show details</string>
+    <string name="stats_breakdown_saved_hint">%1$d items eaten close to or past their date, which would otherwise have been thrown away.</string>
+    <string name="stats_breakdown_wasted_hint">%1$d items thrown away in this period.</string>
+    <string name="stats_breakdown_formula">Each item = average product value (%1$s) × category (meat ×2.5, fish ×3, dairy ×1, vegetables ×0.6…) × amount (per kg/L or pack; extra pieces count a quarter). The ×-figure next to an item is these two multipliers together.</string>
+    <string name="stats_breakdown_average">What an average product costs you</string>
+    <string name="stats_breakdown_empty">Nothing here for this period yet.</string>
     <string name="stats_tile_cooked">rescue recipes cooked</string>
     <string name="stats_chart_title">Last 8 weeks</string>
     <string name="stats_show_table">Table</string>
@@ -241,7 +237,8 @@
         <item quantity="one">%d product</item>
         <item quantity="other">%d products</item>
     </plurals>
-    <string name="stats_footnote">Savings are an estimate: eaten products × the average product value in Settings.</string>
+    <string name="stats_footnote">Savings count only food eaten close to or past its date: food that would otherwise have gone to waste. Each item is valued from the average product value in Settings, adjusted for its category (meat and fish more, greens less) and amount (kg, packs, pieces).</string>
+    <string name="stats_how_calculated">How is this calculated?</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -250,12 +247,12 @@
     <string name="settings_notifications_hint">A quick recipe for products about to spoil.</string>
     <string name="settings_reminder_hint">Android may deliver it a little later to save battery.</string>
     <string name="settings_section_freshness">Freshness</string>
-    <string name="settings_critical_days">A product is critical when it has at most</string>
     <plurals name="settings_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
-    <string name="settings_critical_hint">Critical: 0–%1$d days left · Heads up: up to %2$d days left</string>
+    <string name="settings_critical_hint">Critical: 0–%1$d days left, Heads up: up to %2$d days left</string>
+    <string name="settings_critical_shared">Shared with your household and the web panel.</string>
     <string name="settings_section_statistics">Statistics</string>
     <string name="settings_average_value">Average product value</string>
     <string name="settings_average_value_hint">Used only to estimate how much you saved.</string>
@@ -270,15 +267,6 @@
     <string name="add_item_saved">%1$s added to your pantry</string>
 
     <!-- Frizzy, the mascot -->
-    <string name="mascot_name">Frizzy</string>
-    <string name="greeting_morning">Good morning!</string>
-    <string name="greeting_afternoon">Hi there!</string>
-    <string name="greeting_evening">Good evening!</string>
-    <plurals name="frizzy_critical">
-        <item quantity="one">%d product needs you today. Let\'s cook it before it spoils!</item>
-        <item quantity="other">%d products need you today. Let\'s cook them before they spoil!</item>
-    </plurals>
-    <string name="frizzy_all_fresh">Everything in here is fresh. Nice work!</string>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>
@@ -375,8 +363,6 @@
     <string name="picker_empty">Nothing in your pantry is still good to cook with.</string>
     <string name="picker_hint">Pick up to %1$d products and we\'ll make a quick recipe that uses them all.</string>
     <string name="picker_entry_title">Cook with what I have</string>
-    <string name="picker_entry_subtitle">Pick any products from your pantry and get a recipe for them.</string>
-    <string name="scanner_source_receipt">Receipt</string>
     <plurals name="picker_create">
         <item quantity="one">Make a recipe with %d ingredient</item>
         <item quantity="other">Make a recipe with %d ingredients</item>
@@ -384,7 +370,6 @@
 
     <!-- Weekly meal plan. -->
     <string name="plan_title">Weekly plan</string>
-    <string name="plan_entry_subtitle">Plan the week\'s meals with your recipes.</string>
     <string name="plan_today">Today</string>
     <string name="plan_add">Add</string>
     <string name="plan_add_missing">Add the week\'s missing ingredients to the list</string>
@@ -425,6 +410,8 @@
     <string name="premium_terms">Renews automatically until you cancel in Google Play. Prices include tax.</string>
     <string name="premium_manage">Manage subscription</string>
     <string name="premium_restore">Restore purchases</string>
+    <string name="premium_not_now">Not now</string>
+    <string name="premium_offer_create_account">Create an account, start %1$d days free</string>
     <string name="premium_needs_account">Premium is linked to an account, so it works on all your phones and for your household.</string>
     <string name="premium_unavailable">Subscriptions aren\'t available on this device right now.</string>
     <string name="premium_granted">Welcome to Premium!</string>
@@ -442,7 +429,7 @@
     <string name="household_join">Join</string>
     <string name="household_leave">Leave household</string>
     <string name="household_leave_title">Leave the household?</string>
-    <string name="household_leave_message">You keep a copy of everything on this phone; new changes are no longer shared.</string>
+    <string name="household_leave_message">You keep what you added; what the others added stays with them. New changes are no longer shared.</string>
     <string name="household_remove">Remove %1$s</string>
     <string name="household_error_code">That code is wrong or expired.</string>
     <string name="household_error_full">That household is full.</string>
@@ -450,6 +437,10 @@
     <string name="household_error_has_members">Remove the members of your own household first.</string>
 
     <string name="settings_section_appearance">Appearance</string>
+
+    <string name="settings_theme_title">Theme</string>
+
+    <string name="settings_critical_title">Urgent when</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_system">System</string>
@@ -469,10 +460,6 @@
     <plurals name="shopping_stocked_up">
         <item quantity="one">%d product added to the pantry</item>
         <item quantity="other">%d products added to the pantry</item>
-    </plurals>
-    <plurals name="shopping_stock_up_all">
-        <item quantity="one">Put %d in the pantry</item>
-        <item quantity="other">Put %d in the pantry</item>
     </plurals>
 
     <!-- Cooking timer and leftovers. -->
@@ -496,7 +483,7 @@
     <string name="widget_label">Frizzy: use soon</string>
     <string name="widget_description">The products that run out soonest</string>
     <string name="widget_title">⏳ Use soon</string>
-    <string name="widget_empty">All fresh 🎉 Nothing runs out soon.</string>
+    <string name="widget_empty">All fresh. Nothing runs out soon.</string>
 
     <string name="onboarding_family_title">Plan the week, share with family</string>
     <string name="onboarding_family_body">Plan the week\'s meals with your recipes, put what\'s missing on the list, and share one pantry with your household.</string>
@@ -516,15 +503,12 @@
     <string name="scanner_spoiled_keep">Keep it</string>
     <string name="scanner_spoiled_discard">Throw away</string>
     <string name="scanner_spoiled_discarded">Thrown away, counted in your statistics</string>
-    <string name="dashboard_freshness_title">Pantry at a glance</string>
-    <string name="dashboard_freshness_bar">%1$d safe, %2$d heads up, %3$d critical</string>
     <plurals name="dashboard_product_count_total">
         <item quantity="one">%d product</item>
         <item quantity="other">%d products</item>
     </plurals>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_system">Device language</string>
-    <string name="settings_language_hint">Frizzy follows your phone\'s language, or English if it isn\'t one of these. Pick one to change it just for Frizzy.</string>
     <string name="household_code_ready">Invite code %1$s is ready. Sign in or create an account above, then tap Join.</string>
     <string name="household_error_full_free">That household is full: free households have 2 people. With Premium, up to 6.</string>
     <string name="household_limit">Up to %1$d people in your household. Premium raises it to 6.</string>
@@ -535,7 +519,7 @@
     <string name="recipe_links_video">Video</string>
     <string name="recipe_links_web">Recipe sites</string>
     <string name="recipe_search_query">%1$s recipe</string>
-    <string name="premium_badge_best">Best value · save %1$d%%</string>
+    <string name="premium_badge_best">Best value, save %1$d%%</string>
     <string name="premium_trial_then">%1$d days free, then billed as above</string>
     <string name="premium_start_trial">Start %1$d-day free trial</string>
     <string name="premium_nudge_title">Want more from Frizzy?</string>
@@ -544,10 +528,21 @@
     <string name="premium_nudge_scans">You\'ve used today\'s free photo scans. Premium gives you 50 a day.</string>
     <string name="premium_nudge_recipes">You\'ve used today\'s free recipes. Premium gives you 50 a day.</string>
     <string name="premium_nudge_family">Free households have 2 people. Premium makes room for 6.</string>
+    <plurals name="ai_allowance_recipes_left">
+        <item quantity="one">%d free recipe left today</item>
+        <item quantity="other">%d free recipes left today</item>
+    </plurals>
+    <plurals name="ai_allowance_scans_left">
+        <item quantity="one">%d free scan left today</item>
+        <item quantity="other">%d free scans left today</item>
+    </plurals>
+    <string name="ai_allowance_recipes_none">No free recipes left today</string>
+    <string name="ai_allowance_scans_none">No free scans left today</string>
+    <string name="ai_allowance_more">50 a day with Premium</string>
 
     <!-- Account & family screen, password reset, household activity -->
     <string name="account_screen_title">Account &amp; family</string>
-    <string name="account_card_signed_out">Not signed in · sign in to share with your family</string>
+    <string name="account_card_signed_out">Not signed in, sign in to share with your family</string>
     <string name="account_hero_title">One pantry for the whole family</string>
     <string name="account_hero_text">With a free account your pantry, shopping list and recipes are backed up and shared with your family. Everyone sees what was added, used up or thrown away.</string>
     <string name="account_forgot_password">Forgot password?</string>
@@ -560,6 +555,32 @@
     <string name="activity_title">Recent activity</string>
     <string name="activity_loading">Loading…</string>
     <string name="activity_empty">Nothing yet. When someone adds, uses or throws something away, it shows up here.</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_empty">Join a household and everything the others add, use up or throw away shows up here.</string>
+    <string name="notifications_open_family">Go to Family</string>
+    <string name="activity_see_all">See all</string>
+    <string name="activity_today">Today</string>
+    <string name="activity_yesterday">Yesterday</string>
+    <string name="activity_kind_all">All</string>
+    <string name="activity_kind_added">Added</string>
+    <string name="activity_kind_used">Eaten</string>
+    <string name="activity_kind_wasted">Thrown away</string>
+    <string name="activity_kind_freezer">Freezer</string>
+    <string name="activity_kind_shopping">Shopping</string>
+    <string name="activity_kind_recipes">Recipes</string>
+    <string name="family_subtitle">Share one pantry with the people you live with</string>
+    <string name="household_members_count">%1$d / %2$d people</string>
+    <string name="household_role_owner">Owner</string>
+    <string name="household_role_member">Member</string>
+    <string name="household_alone_title">It\'s just you for now</string>
+    <string name="household_members_title">Members</string>
+    <string name="household_you">You</string>
+    <string name="household_invite_title">Invite</string>
+    <string name="household_invite_hint">Create a code and send it; whoever enters it joins your pantry.</string>
+    <string name="household_join_title">Join a household</string>
+    <string name="household_copy">Copy</string>
+    <string name="household_remove_message">They keep what they added; what you added stays with you.</string>
+    <string name="household_remove_confirm">Remove</string>
     <string name="activity_you">You</string>
     <string name="activity_added">Added</string>
     <string name="activity_used">Used up</string>
@@ -573,9 +594,113 @@
     <string name="activity_recipe_saved">Recipe saved</string>
     <string name="notification_channel_household">Family activity</string>
     <string name="notification_channel_household_description">What the rest of your household adds, uses up or throws away.</string>
-    <string name="notification_household_line">%1$s · %2$s: %3$s</string>
+    <string name="notification_household_line">%1$s, %2$s: %3$s</string>
     <plurals name="notification_household_title">
         <item quantity="one">%d update from your family</item>
         <item quantity="other">%d updates from your family</item>
     </plurals>
+
+    <!-- Flame badge on the pantry header: days in a row with nothing thrown away. -->
+    <plurals name="streak_badge_description">
+        <item quantity="one">%d day in a row without throwing food away. Open statistics</item>
+        <item quantity="other">%d days in a row without throwing food away. Open statistics</item>
+    </plurals>
+
+    <!-- Pantry v2: freshness ring, Frizzy hero card and the "use first" cards. -->
+    <string name="freshness_ring_description">%1$d%% of shelf life left</string>
+    <plurals name="dashboard_hero_critical_title">
+        <item quantity="one">%d item needs you</item>
+        <item quantity="other">%d items need you</item>
+    </plurals>
+    <plurals name="dashboard_hero_warning_title">
+        <item quantity="one">%d item to use this week</item>
+        <item quantity="other">%d items to use this week</item>
+    </plurals>
+    <string name="dashboard_hero_fresh_title">Everything\'s fresh!</string>
+    <string name="dashboard_use_today">Use first</string>
+    <string name="dashboard_action_eaten_item">Mark %1$s as eaten</string>
+    <string name="dashboard_action_cook_item">Cook with %1$s</string>
+
+    <!-- Shopping v2: floating bar that moves everything bought into the pantry. -->
+    <plurals name="shopping_bought_ready">
+        <item quantity="one">%d bought, ready to put away</item>
+        <item quantity="other">%d bought, ready to put away</item>
+    </plurals>
+    <string name="shopping_for_recipe">For a recipe</string>
+    <string name="shopping_deleted">%1$s removed from the list</string>
+    <string name="shopping_added_by">Added by %1$s</string>
+
+    <!-- Family tab v2: the household's shared streak and month. -->
+    <plurals name="household_streak_title">
+        <item quantity="one">%d day without waste, together</item>
+        <item quantity="other">%d days without waste, together</item>
+    </plurals>
+    <string name="household_streak_zero">Start a new streak together</string>
+    <string name="household_month_summary">This month: %1$d eaten, %2$d thrown away</string>
+
+    <!-- Statistics v2: the streak card and the weight / CO₂ tiles. -->
+    <plurals name="stats_streak_unit">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="stats_streak_body">in a row without throwing food away</string>
+    <plurals name="stats_streak_best">
+        <item quantity="one">Your best: %d day</item>
+        <item quantity="other">Your best: %d days</item>
+    </plurals>
+    <string name="stats_streak_best_now">Your best yet!</string>
+    <string name="stats_day_clean">%1$s: nothing thrown away</string>
+    <string name="stats_day_wasted">%1$s: something was thrown away</string>
+    <string name="stats_tile_kg">food rescued</string>
+    <string name="stats_tile_co2">CO₂ avoided</string>
+    <string name="stats_impact_footnote">Weight and CO₂ are estimates from each product\'s type and amount.</string>
+
+    <!-- Recipes tab v2: chef Frizzy's card, quick actions and recipe cards. -->
+    <string name="history_counts">%1$d saved, %2$d cooked</string>
+    <plurals name="history_hero_expiring_title">
+        <item quantity="one">%d thing needs eating</item>
+        <item quantity="other">%d things need eating</item>
+    </plurals>
+    <string name="history_hero_expiring_body">I can turn them into a quick meal.</string>
+    <string name="history_hero_cta">Get a recipe</string>
+    <string name="history_hero_idle_title">Nothing about to spoil</string>
+    <string name="history_hero_idle_body">Pick anything from your pantry and I\'ll find a recipe.</string>
+    <string name="history_hero_pick">Choose</string>
+    <string name="history_pick_sub">Pick ingredients</string>
+    <plurals name="history_plan_sub">
+        <item quantity="one">%d meal planned</item>
+        <item quantity="other">%d meals planned</item>
+    </plurals>
+    <string name="history_plan_empty">Nothing planned yet</string>
+    <plurals name="history_rescued">
+        <item quantity="one">Rescued %d</item>
+        <item quantity="other">Rescued %d</item>
+    </plurals>
+
+    <!-- Scanner v2: what a photo can show, and a framing tip. -->
+    <string name="scanner_hint_short">Fridge, pantry or receipt: one shelf in good light works best.</string>
+    <string name="edit_preview_placeholder">New product</string>
+
+    <!-- Frizzy's sprout: grows with the waste-free streak (statistics). -->
+    <string name="stats_sprout_stage_1">Sprout</string>
+    <string name="stats_sprout_stage_2">Seedling</string>
+    <string name="stats_sprout_stage_3">Leafy</string>
+    <string name="stats_sprout_stage_4">In flower</string>
+    <plurals name="stats_sprout_stage_day">
+        <item quantity="one">Day %d</item>
+        <item quantity="other">Day %d</item>
+    </plurals>
+    <plurals name="stats_sprout_next_short">
+        <item quantity="one">%1$d day to %2$s</item>
+        <item quantity="other">%1$d days to %2$s</item>
+    </plurals>
+    <string name="stats_see_all_time">See all time</string>
+    <string name="stats_sprout_full">Frizzy\'s sprout is in full flower.</string>
+    <string name="stats_sprout_rule">Throwing food away moves it back one stage.</string>
+
+    <!-- Pantry header and summary (new layout). -->
+    <string name="dashboard_add_short">Add</string>
+    <string name="dashboard_add_description">Add by hand or barcode</string>
+    <string name="dashboard_count_soon">Soon</string>
+    <string name="dashboard_count_urgent">Urgent</string>
 </resources>

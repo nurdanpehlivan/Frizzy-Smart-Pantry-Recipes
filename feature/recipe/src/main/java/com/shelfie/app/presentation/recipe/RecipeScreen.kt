@@ -20,26 +20,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -62,26 +60,31 @@ import com.shelfie.app.domain.model.RecipeStep
 import com.shelfie.app.presentation.common.BottomActionBar
 import com.shelfie.app.presentation.common.Pill
 import com.shelfie.app.presentation.common.PremiumNudge
+import com.shelfie.app.presentation.common.SectionHeader
 import com.shelfie.app.presentation.common.ShelfieTopBar
 import com.shelfie.app.presentation.common.ShimmerBlock
 import com.shelfie.app.presentation.common.displayEmoji
 import com.shelfie.app.presentation.common.emoji
-import com.shelfie.app.presentation.common.foodEmoji
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyOutlinedButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.mascot.MascotMessage
 import com.shelfie.app.presentation.recipe.components.CookingMode
-import com.shelfie.app.presentation.recipe.components.IngredientGrid
+import com.shelfie.app.presentation.recipe.components.ExtraIngredientChips
 import com.shelfie.app.presentation.recipe.components.IngredientTile
 import com.shelfie.app.presentation.recipe.components.RecipeHeroCard
 import com.shelfie.app.presentation.recipe.components.RecipeLinksCard
+import com.shelfie.app.presentation.recipe.components.RescuedIngredients
 import com.shelfie.app.presentation.recipe.components.SectionTitle
 import com.shelfie.app.presentation.recipe.components.StepOverviewCard
 import com.shelfie.app.presentation.recipe.components.ingredientEmoji
 import com.shelfie.app.presentation.theme.ShelfieTheme
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun RecipeRoute(
@@ -97,6 +100,10 @@ fun RecipeRoute(
     LaunchedEffect(viewModel, lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.effects.collect { effect ->
+                if (effect is RecipeEffect.Deleted) {
+                    onNavigateUp()
+                    return@collect
+                }
                 val message = when (effect) {
                     is RecipeEffect.Cooked -> resources.getQuantityString(
                         R.plurals.recipe_cooked_message,
@@ -114,6 +121,7 @@ fun RecipeRoute(
                     }
                     is RecipeEffect.ShowMessage -> resources.getString(effect.messageRes)
                     RecipeEffect.LeftoversSaved -> resources.getString(R.string.recipe_leftovers_saved)
+                    RecipeEffect.Deleted -> return@collect
                 }
                 launch { snackbarHostState.showSnackbar(message) }
             }
@@ -143,6 +151,7 @@ fun RecipeScreen(
     val isCooking = ready?.cooking != null
     // In cooking mode, back returns to the overview instead of leaving the recipe.
     BackHandler(enabled = isCooking) { onIntent(RecipeIntent.ExitCooking) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -170,6 +179,15 @@ fun RecipeScreen(
                                 ),
                                 tint = if (ready.isFavorite) MaterialTheme.colorScheme.tertiary else LocalContentColor.current,
                             )
+                        }
+                        // The other way to delete a saved recipe, besides swiping it in the list.
+                        if (ready.isFromHistory) {
+                            IconButton(onClick = { confirmDelete = true }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_delete),
+                                    contentDescription = stringResource(R.string.action_delete),
+                                )
+                            }
                         }
                         if (!ready.isFromHistory) {
                             IconButton(onClick = { onIntent(RecipeIntent.Regenerate) }) {
@@ -223,7 +241,7 @@ fun RecipeScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         PremiumNudge(message = stringResource(R.string.premium_nudge_recipes), onOpenPremium = onOpenPremium)
-                        TextButton(onClick = onNavigateUp, modifier = Modifier.fillMaxWidth()) {
+                        FrizzyTextButton(onClick = onNavigateUp, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.recipe_action_done))
                         }
                     }
@@ -269,6 +287,22 @@ fun RecipeScreen(
             }
         }
     }
+
+    if (confirmDelete && ready != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.history_delete_title)) },
+            text = { Text(stringResource(R.string.history_delete_message, ready.recipe.title)) },
+            confirmButton = {
+                FrizzyTextButton(onClick = { confirmDelete = false; onIntent(RecipeIntent.Delete) }) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            },
+            dismissButton = {
+                FrizzyTextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
 }
 
 @Composable
@@ -296,7 +330,7 @@ private fun RecipeOverview(
                 item(key = "cooked") {
                     Row {
                         Pill(
-                            text = "✓ " + stringResource(R.string.recipe_badge_cooked),
+                            text = stringResource(R.string.recipe_badge_cooked),
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
@@ -306,31 +340,25 @@ private fun RecipeOverview(
             if (recipe.rescuedIngredients.isNotEmpty()) {
                 item(key = "rescuedTitle") { SectionTitle(stringResource(R.string.recipe_section_rescued)) }
                 item(key = "rescued") {
-                    IngredientGrid(ingredients = recipe.rescuedIngredients, pantryItems = state.ingredients)
+                    RescuedIngredients(ingredients = recipe.rescuedIngredients, pantryItems = state.ingredients)
                 }
             }
             if (recipe.extraIngredients.isNotEmpty()) {
-                item(key = "extrasTitle") { SectionTitle(stringResource(R.string.recipe_section_extras)) }
-                item(key = "extras") {
-                    IngredientGrid(ingredients = recipe.extraIngredients, pantryItems = state.ingredients)
-                }
-                item(key = "addMissing") {
-                    FilledTonalButton(
-                        onClick = onAddMissing,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        ),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_add_shopping),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.recipe_action_add_missing))
+                item(key = "extrasTitle") {
+                    // The basics may need buying: one tap puts them on the list, tagged "recipe".
+                    SectionHeader(title = stringResource(R.string.recipe_section_extras)) {
+                        FrizzyTextButton(onClick = onAddMissing) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_add_shopping),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.recipe_action_add_missing), maxLines = 1)
+                        }
                     }
                 }
+                item(key = "extras") { ExtraIngredientChips(ingredients = recipe.extraIngredients) }
             }
             item(key = "stepsTitle") { SectionTitle(stringResource(R.string.recipe_section_steps)) }
             itemsIndexed(recipe.steps, key = { index, _ -> "step_$index" }) { index, step ->
@@ -339,7 +367,7 @@ private fun RecipeOverview(
             item(key = "links") { RecipeLinksCard(title = recipe.title) }
         }
         BottomActionBar {
-                OutlinedButton(
+                FrizzyOutlinedButton(
                     onClick = onMarkCooked,
                     enabled = !state.isCooked && !state.isMarkingCooked,
                     modifier = Modifier.height(56.dp),
@@ -350,11 +378,11 @@ private fun RecipeOverview(
                         ),
                     )
                 }
-                Button(
+                FrizzyButton(
                     onClick = onStartCooking,
                     modifier = Modifier.weight(1f).height(56.dp),
                 ) {
-                    Text("👩‍🍳  " + stringResource(R.string.recipe_action_start))
+                    Text(stringResource(R.string.recipe_action_start))
                 }
         }
     }
@@ -404,7 +432,7 @@ private fun LoadingContent(ingredients: List<PantryItem>, modifier: Modifier = M
         Spacer(modifier = Modifier.height(24.dp))
         ShimmerBlock(
             modifier = Modifier.fillMaxWidth().height(160.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = FrizzyShapes.L,
         )
         repeat(3) {
             Spacer(modifier = Modifier.height(12.dp))

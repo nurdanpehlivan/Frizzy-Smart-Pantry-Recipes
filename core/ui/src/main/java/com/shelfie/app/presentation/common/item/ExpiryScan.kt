@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import androidx.lifecycle.viewModelScope
 import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.repository.ExpiryDateReader
 import com.shelfie.app.domain.repository.PhotoStorage
+import com.shelfie.app.presentation.designsystem.FrizzyOutlinedButton
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -93,7 +93,7 @@ fun ExpiryScanButton(
         }
     }
 
-    OutlinedButton(
+    FrizzyOutlinedButton(
         onClick = {
             scope.launch {
                 val target = viewModel.captureTarget() ?: return@launch onFailed()

@@ -35,6 +35,7 @@ import com.shelfie.app.presentation.onboarding.OnboardingScreen
 import com.shelfie.app.presentation.theme.ShelfieTheme
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,7 +43,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 // AppCompatActivity, not ComponentActivity: it applies the in-app language on Android 12 and older.
@@ -88,7 +88,13 @@ class MainActivity : AppCompatActivity() {
                             false -> OnboardingScreen(onFinished = viewModel::completeOnboarding)
                             true -> {
                                 val inviteCode by viewModel.inviteCode.collectAsStateWithLifecycle()
-                                ShelfieNavHost(inviteCode = inviteCode, onInviteCodeHandled = viewModel::inviteCodeHandled)
+                                val openTrialOffer by viewModel.openTrialOffer.collectAsStateWithLifecycle()
+                                ShelfieNavHost(
+                                    inviteCode = inviteCode,
+                                    onInviteCodeHandled = viewModel::inviteCodeHandled,
+                                    openTrialOffer = openTrialOffer,
+                                    onTrialOfferOpened = viewModel::trialOfferOpened,
+                                )
                             }
                         }
                     }
@@ -136,7 +142,17 @@ class MainViewModel @Inject constructor(
         .map { it.themeMode }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.LIGHT)
 
+    private val _openTrialOffer = MutableStateFlow(false)
+
+    /** True once, right after onboarding: the app then shows the Premium trial offer. */
+    val openTrialOffer: StateFlow<Boolean> = _openTrialOffer.asStateFlow()
+
+    fun trialOfferOpened() {
+        _openTrialOffer.value = false
+    }
+
     fun completeOnboarding() {
+        _openTrialOffer.value = true
         viewModelScope.launch { settingsRepository.setOnboardingCompleted() }
     }
 }

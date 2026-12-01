@@ -1,36 +1,31 @@
 package com.shelfie.app.presentation.history
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,26 +33,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shelfie.app.core.ui.R
+import com.shelfie.app.domain.model.PantryItem
 import com.shelfie.app.domain.model.SavedRecipe
 import com.shelfie.app.presentation.common.FALLBACK_INGREDIENT_EMOJI
-import com.shelfie.app.presentation.common.HighlightCard
-import com.shelfie.app.presentation.common.Pill
 import com.shelfie.app.presentation.common.ScreenHeader
-import com.shelfie.app.presentation.common.ShelfieCard
-import com.shelfie.app.presentation.common.shelfieFilterChipColors
+import com.shelfie.app.presentation.common.displayEmoji
+import com.shelfie.app.presentation.designsystem.FoodIcon
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTabs
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.ListRow
+import com.shelfie.app.presentation.designsystem.SwipeAction
+import com.shelfie.app.presentation.designsystem.SwipeActionsRow
+import com.shelfie.app.presentation.designsystem.SwipeHint
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.mascot.MascotMessage
-import com.shelfie.app.presentation.theme.extendedColors
+import com.shelfie.app.presentation.theme.freshnessPalette
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -71,6 +78,11 @@ fun RecipeHistoryRoute(
     viewModel: RecipeHistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Something may have been eaten, scanned or spoiled since the tab was last open.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshExpiring()
+        onPauseOrDispose {}
+    }
     RecipeHistoryScreen(
         state = state,
         onFilterSelected = viewModel::selectFilter,
@@ -96,6 +108,9 @@ fun RecipeHistoryScreen(
     onOpenMealPlan: () -> Unit = {},
 ) {
     var pendingDelete by remember { mutableStateOf<SavedRecipe?>(null) }
+    val context = LocalContext.current
+    val showSwipeHint = remember { SwipeHint.shouldShow(context, SWIPE_HINT_KEY) }
+    val hintedId = if (showSwipeHint) state.recipes.firstOrNull()?.id else null
 
     Scaffold { padding ->
         when {
@@ -105,45 +120,57 @@ fun RecipeHistoryScreen(
             !state.hasAnyRecipe -> EmptyHistory(onNewRecipe, onCookWithWhatIHave, Modifier.padding(padding))
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                // Bottom padding keeps the last card clear of the dock's raised scan button.
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 48.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                item(key = "header") { ScreenHeader(title = stringResource(R.string.history_title)) }
+                item(key = "header") {
+                    ScreenHeader(
+                        title = stringResource(R.string.history_title),
+                        subtitle = stringResource(
+                            R.string.history_counts,
+                            state.counts[HistoryFilter.ALL] ?: 0,
+                            state.counts[HistoryFilter.COOKED] ?: 0,
+                        ),
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
+                item(key = "hero") {
+                    RescueHero(
+                        expiring = state.expiring,
+                        onNewRecipe = onNewRecipe,
+                        onCookWithWhatIHave = onCookWithWhatIHave,
+                    )
+                }
                 item(key = "actions") {
-                    // Equal heights whatever the title length: the taller card sets the row.
-                    Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        RecipeActionCard(
-                            emoji = null,
+                    // Two ways in, as rows of one list: not two equal cards side by side.
+                    Column {
+                        ListRow(
                             title = stringResource(R.string.picker_entry_title),
-                            subtitle = stringResource(R.string.picker_entry_subtitle),
+                            subtitle = stringResource(R.string.history_pick_sub),
+                            leading = { RowIcon(painterResource(R.drawable.ic_restaurant)) },
                             onClick = onCookWithWhatIHave,
-                            highlighted = true,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
-                        RecipeActionCard(
-                            emoji = "🗓",
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(start = 44.dp))
+                        ListRow(
+                            leading = { RowIcon(painterResource(R.drawable.ic_calendar)) },
                             title = stringResource(R.string.plan_title),
-                            subtitle = stringResource(R.string.plan_entry_subtitle),
+                            subtitle = if (state.plannedThisWeek > 0) {
+                                pluralStringResource(R.plurals.history_plan_sub, state.plannedThisWeek, state.plannedThisWeek)
+                            } else {
+                                stringResource(R.string.history_plan_empty)
+                            },
                             onClick = onOpenMealPlan,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
                 }
                 item(key = "filters") {
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        HistoryFilter.entries.forEach { filter ->
-                            FilterChip(
-                                selected = state.filter == filter,
-                                onClick = { onFilterSelected(filter) },
-                                label = { Text(stringResource(filter.labelRes)) },
-                                shape = CircleShape,
-                                colors = shelfieFilterChipColors(),
-                            )
-                        }
-                    }
+                    FrizzyTabs(
+                        labels = HistoryFilter.entries.map { "${stringResource(it.labelRes)} ${state.counts[it] ?: 0}" },
+                        selectedIndex = HistoryFilter.entries.indexOf(state.filter),
+                        onSelect = { onFilterSelected(HistoryFilter.entries[it]) },
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
                 }
                 if (state.recipes.isEmpty()) {
                     item(key = "emptyFilter") {
@@ -157,13 +184,28 @@ fun RecipeHistoryScreen(
                     }
                 }
                 items(state.recipes, key = { it.id }) { saved ->
-                    HistoryCard(
-                        saved = saved,
-                        onClick = { onOpenRecipe(saved) },
-                        onToggleFavorite = { onToggleFavorite(saved) },
-                        onDelete = { pendingDelete = saved },
+                    // Deleting swipes left like everywhere else; it asks first (a recipe can't be
+                    // made again for free), so the row comes back if the user cancels.
+                    SwipeActionsRow(
+                        end = SwipeAction(
+                            label = stringResource(R.string.action_delete),
+                            icon = painterResource(R.drawable.ic_delete),
+                            color = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError,
+                            onAction = { pendingDelete = saved },
+                        ),
+                        hint = saved.id == hintedId,
+                        onHintShown = { SwipeHint.markShown(context, SWIPE_HINT_KEY) },
+                        onSwiped = { SwipeHint.markLearned(context, SWIPE_HINT_KEY) },
+                        snapBack = true,
                         modifier = Modifier.animateItem(),
-                    )
+                    ) {
+                        HistoryCard(
+                            saved = saved,
+                            onClick = { onOpenRecipe(saved) },
+                            onToggleFavorite = { onToggleFavorite(saved) },
+                        )
+                    }
                 }
             }
         }
@@ -175,15 +217,72 @@ fun RecipeHistoryScreen(
             title = { Text(stringResource(R.string.history_delete_title)) },
             text = { Text(stringResource(R.string.history_delete_message, saved.recipe.title)) },
             confirmButton = {
-                TextButton(onClick = { onDelete(saved); pendingDelete = null }) {
+                FrizzyTextButton(onClick = { onDelete(saved); pendingDelete = null }) {
                     Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.action_cancel)) }
+                FrizzyTextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
+}
+
+/**
+ * The tab's point, on top: chef Frizzy shows what is about to spoil and cooks it in one tap.
+ * With nothing at risk, the same card invites cooking with any products instead.
+ */
+@Composable
+private fun RescueHero(
+    expiring: List<PantryItem>,
+    onNewRecipe: () -> Unit,
+    onCookWithWhatIHave: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val hasExpiring = expiring.isNotEmpty()
+    // Plain on the page, no tinted card: the pantry and the statistics keep the mint.
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Frizzy and the message side by side on the card itself: no speech bubble inside it.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (hasExpiring) {
+                            pluralStringResource(R.plurals.history_hero_expiring_title, expiring.size, expiring.size)
+                        } else {
+                            stringResource(R.string.history_hero_idle_title)
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                        color = scheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(if (hasExpiring) R.string.history_hero_expiring_body else R.string.history_hero_idle_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Frizzy(mood = FrizzyMood.CHEF, size = 56.dp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.weight(1f).clearAndSetSemantics { },
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    expiring.forEach { item -> FoodIcon(emoji = item.displayEmoji, size = 32.dp) }
+                }
+                FrizzyButton(onClick = if (hasExpiring) onNewRecipe else onCookWithWhatIHave) {
+                    Text(stringResource(if (hasExpiring) R.string.history_hero_cta else R.string.history_hero_pick))
+                }
+            }
+        }
+    }
+}
+
+/** A list row's picture for an entry point: a line icon in the brand colour. */
+@Composable
+private fun RowIcon(painter: Painter) {
+    Icon(painter = painter, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
 }
 
 @Composable
@@ -191,57 +290,48 @@ private fun HistoryCard(
     saved: SavedRecipe,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val recipe = saved.recipe
+    val scheme = MaterialTheme.colorScheme
+    val fresh = MaterialTheme.freshnessPalette.fresh
     val formatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     val date = remember(saved.createdAt) { saved.createdAt.atZone(ZoneId.systemDefault()).toLocalDate().format(formatter) }
     val emojis = recipe.rescuedIngredients.mapNotNull { it.emoji }.ifEmpty { listOf(FALLBACK_INGREDIENT_EMOJI) }
+    val rescued = recipe.rescuedIngredients.size
 
-    ShelfieCard(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+    // A list row like the pantry's: picture, title, plain facts; a divider instead of a card.
+    val meta = listOfNotNull(
+        pluralStringResource(R.plurals.recipe_time_minutes, recipe.cookingTimeMinutes, recipe.cookingTimeMinutes),
+        date,
+        if (saved.isCooked) stringResource(R.string.recipe_badge_cooked) else null,
+    ).joinToString(", ")
+    Column(modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
         Row(
-            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(FrizzyShapes.M)
+                .clickable(onClick = onClick)
+                .padding(top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Up to two ingredient emojis on the leaf-tinted tile of the app's highlights: the "cover".
-            Box(
-                modifier = Modifier
-                    .size(68.dp)
-                    .background(MaterialTheme.extendedColors.hero, MaterialTheme.shapes.medium),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = emojis.take(2).joinToString(""), style = MaterialTheme.typography.titleLarge)
-            }
+            PlateThumb(emojis = emojis)
             Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = recipe.title,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Pill(
-                        "⏱ " + pluralStringResource(
-                            R.plurals.recipe_time_minutes,
-                            recipe.cookingTimeMinutes,
-                            recipe.cookingTimeMinutes,
-                        ),
+                Text(text = meta, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
+                if (rescued > 0) {
+                    Text(
+                        text = pluralStringResource(R.plurals.history_rescued, rescued, rescued),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = fresh.onContainer,
                     )
-                    if (saved.isCooked) {
-                        Pill(
-                            "✓ " + stringResource(R.string.recipe_badge_cooked),
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
                 }
-                Text(
-                    text = date,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(onClick = onToggleFavorite) {
@@ -250,18 +340,37 @@ private fun HistoryCard(
                         contentDescription = stringResource(
                             if (saved.isFavorite) R.string.recipe_action_unfavorite else R.string.recipe_action_favorite,
                         ),
-                        tint = if (saved.isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline,
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_delete),
-                        contentDescription = stringResource(R.string.action_delete),
-                        tint = MaterialTheme.colorScheme.outline,
-                        modifier = Modifier.size(20.dp),
+                        tint = if (saved.isFavorite) scheme.tertiary else scheme.outline,
                     )
                 }
             }
+        }
+        HorizontalDivider(color = scheme.outlineVariant)
+    }
+}
+
+/** The recipe's "cover": its first two rescued ingredients on a little plate, as on the recipe screen. */
+@Composable
+private fun PlateThumb(emojis: List<String>) {
+    val scheme = MaterialTheme.colorScheme
+    val plate = scheme.surfaceContainerLowest
+    val bed = scheme.tertiary.copy(alpha = 0.16f)
+    Box(
+        modifier = Modifier
+            .size(64.dp)
+            .clip(FrizzyShapes.L)
+            .background(scheme.tertiaryContainer)
+            .clearAndSetSemantics { },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.size(52.dp)) {
+            val r = size.minDimension / 2
+            drawCircle(color = plate, radius = r)
+            drawCircle(color = bed, radius = r * 0.72f)
+        }
+        FoodIcon(emoji = emojis[0], size = 25.dp, modifier = Modifier.offset(x = (-8).dp, y = (-7).dp))
+        emojis.getOrNull(1)?.let {
+            FoodIcon(emoji = it, size = 21.dp, modifier = Modifier.offset(x = 11.dp, y = 10.dp))
         }
     }
 }
@@ -278,48 +387,11 @@ private fun EmptyHistory(onNewRecipe: () -> Unit, onCookWithWhatIHave: () -> Uni
     )
 }
 
-/**
- * Cooking entry points. The main one (cook with what I have) is the screen's highlight, with
- * chef Frizzy; the others are plain cards with their emoji on a leaf-tinted disc.
- */
-@Composable
-private fun RecipeActionCard(
-    emoji: String?,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    highlighted: Boolean = false,
-) {
-    val content: @Composable () -> Unit = {
-        Column(modifier = Modifier.padding(16.dp)) {
-            if (emoji == null) {
-                Frizzy(mood = FrizzyMood.CHEF, size = 48.dp, animated = false)
-            } else {
-                Box(
-                    modifier = Modifier.size(48.dp).background(MaterialTheme.extendedColors.hero, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { Text(text = emoji, style = MaterialTheme.typography.titleLarge) }
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(text = title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (highlighted) MaterialTheme.extendedColors.onHeroVariant else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-    if (highlighted) {
-        HighlightCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = modifier, content = content)
-    } else {
-        ShelfieCard(onClick = onClick, modifier = modifier) { content() }
-    }
-}
-
 private val HistoryFilter.labelRes: Int
     get() = when (this) {
         HistoryFilter.ALL -> R.string.history_filter_all
         HistoryFilter.FAVORITES -> R.string.history_filter_favorites
         HistoryFilter.COOKED -> R.string.history_filter_cooked
     }
+
+private const val SWIPE_HINT_KEY = "recipes"

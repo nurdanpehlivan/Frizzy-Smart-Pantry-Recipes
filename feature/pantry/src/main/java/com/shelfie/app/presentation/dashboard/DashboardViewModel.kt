@@ -21,8 +21,10 @@ import com.shelfie.app.domain.repository.PantryRepository
 import com.shelfie.app.domain.repository.ProductLookupRepository
 import com.shelfie.app.domain.repository.SettingsRepository
 import com.shelfie.app.domain.repository.ShoppingListRepository
+import com.shelfie.app.domain.usecase.ObserveWasteFreeStreakUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -33,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -56,6 +59,7 @@ class DashboardViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
     private val clock: Clock,
     private val householdRepository: HouseholdRepository,
+    observeWasteFreeStreak: ObserveWasteFreeStreakUseCase,
 ) : ViewModel() {
 
     private val selectedFilter = MutableStateFlow<PantryFilter?>(null)
@@ -114,6 +118,23 @@ class DashboardViewModel @Inject constructor(
         initialValue = DashboardUiState(),
     )
 
+    /**
+     * Days in a row without throwing food away (the household's, in a shared pantry); `null`
+     * before the pantry was used. Shown as the flame badge that opens the statistics.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val wasteFreeStreak: StateFlow<Int?> = today
+        .flatMapLatest { observeWasteFreeStreak(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    /** Stage of the sprout on Frizzy's head (1–4), grown by the streak; 0 before the pantry was used. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val sproutStage: StateFlow<Int> = today
+        .flatMapLatest { observeWasteFreeStreak.summary(it) }
+        .map { it?.sproutStage ?: 0 }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
+
     /** What the rest of the household did since the user last looked; a badge on the family button. */
     val unseenActivity: StateFlow<Int> = householdRepository.unseenActivityCount
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -155,10 +176,13 @@ class DashboardViewModel @Inject constructor(
             is DashboardIntent.MarkConsumed -> removeItem(intent.itemId, RemovalReason.CONSUMED)
             is DashboardIntent.MarkWasted -> removeItem(intent.itemId, RemovalReason.WASTED)
             is DashboardIntent.UndoRemoval -> undoRemoval(intent.itemId)
+            DashboardIntent.DiscardExpired -> discardExpired()
+            is DashboardIntent.UndoDiscardExpired -> undoDiscardExpired(intent.itemIds)
             DashboardIntent.ScanNewPhoto -> sendEffect(DashboardEffect.NavigateToScanner)
             DashboardIntent.OpenRescueRecipe -> sendEffect(DashboardEffect.NavigateToRecipe)
             DashboardIntent.OpenSettings -> sendEffect(DashboardEffect.NavigateToSettings)
-            DashboardIntent.OpenAccount -> sendEffect(DashboardEffect.NavigateToAccount)
+            DashboardIntent.OpenNotifications -> sendEffect(DashboardEffect.NavigateToNotifications)
+            DashboardIntent.OpenStatistics -> sendEffect(DashboardEffect.NavigateToStatistics)
             DashboardIntent.OpenAddItem -> _addItem.value = AddItemState(draft = emptyDraft())
             DashboardIntent.DismissAddItem -> dismissAddItem()
             is DashboardIntent.BarcodeScanned -> lookUpBarcode(intent.barcode)
@@ -202,6 +226,38 @@ class DashboardViewModel @Inject constructor(
                 return@launch
             }
             pendingRemovals.update { it - itemId }
+        }
+    }
+
+    private fun discardExpired() {
+        val ids = uiState.value.expiredItems.map { it.item.id }.filterNot { it in pendingRemovals.value }
+        if (ids.isEmpty()) return
+        pendingRemovals.update { it + ids }
+
+        viewModelScope.launch {
+            try {
+                pantryRepository.markAllAsWasted(ids)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                pendingRemovals.update { it - ids.toSet() }
+                _effects.send(DashboardEffect.ShowMessage(R.string.dashboard_error_update_failed))
+                return@launch
+            }
+            _effects.send(DashboardEffect.ShowExpiredDiscarded(ids))
+        }
+    }
+
+    private fun undoDiscardExpired(itemIds: List<Long>) {
+        viewModelScope.launch {
+            try {
+                itemIds.forEach { pantryRepository.restoreToPantry(it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _effects.send(DashboardEffect.ShowMessage(R.string.dashboard_error_update_failed))
+            }
+            pendingRemovals.update { it - itemIds.toSet() }
         }
     }
 
@@ -391,6 +447,7 @@ class DashboardViewModel @Inject constructor(
         item = this,
         daysLeft = ChronoUnit.DAYS.between(today, expiryDate),
         status = freshnessStatus(today, thresholds),
+        shelfLifeLeft = shelfLifeLeft(today),
     )
 
     private data class ListFilters(

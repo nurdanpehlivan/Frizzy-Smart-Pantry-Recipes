@@ -66,8 +66,8 @@ val Typography = Typography(
     titleSmall = Default.titleSmall.nunito(FontWeight.Bold, 0.sp),
     bodyLarge = Default.bodyLarge.nunito(FontWeight.Medium, 0.sp),
     bodyMedium = Default.bodyMedium.nunito(FontWeight.Medium, 0.sp),
-    bodySmall = Default.bodySmall.nunito(FontWeight.Medium, 0.1.sp),
+    bodySmall = Default.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp).nunito(FontWeight.Medium, 0.1.sp),
     labelLarge = Default.labelLarge.nunito(FontWeight.Bold, 0.sp, tabular = true),
     labelMedium = Default.labelMedium.nunito(FontWeight.Bold, 0.sp, tabular = true),
-    labelSmall = Default.labelSmall.nunito(FontWeight.Bold, 0.1.sp),
+    labelSmall = Default.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp).nunito(FontWeight.Bold, 0.1.sp),
 )

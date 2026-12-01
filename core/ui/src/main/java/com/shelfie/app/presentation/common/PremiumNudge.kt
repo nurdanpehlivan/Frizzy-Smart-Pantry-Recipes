@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
+import com.shelfie.app.presentation.designsystem.FrizzyButton
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.theme.extendedColors
@@ -45,7 +45,7 @@ fun PremiumNudge(message: String, onOpenPremium: () -> Unit, modifier: Modifier 
                     )
                 }
             }
-            Button(onClick = onOpenPremium, modifier = Modifier.fillMaxWidth()) {
+            FrizzyButton(onClick = onOpenPremium, modifier = Modifier.fillMaxWidth()) {
                 Text("✨ " + stringResource(R.string.premium_nudge_action))
             }
         }

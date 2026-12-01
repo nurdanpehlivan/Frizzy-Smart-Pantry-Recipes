@@ -15,6 +15,8 @@ data class DashboardItem(
     /** Negative once expired, 0 on the expiry day. */
     val daysLeft: Long,
     val status: FreshnessStatus,
+    /** Share of the shelf life still ahead, 0–1, for the freshness ring. */
+    val shelfLifeLeft: Float = 1f,
 )
 
 data class DashboardUiState(
@@ -46,6 +48,9 @@ data class DashboardUiState(
     /** The pantry itself is empty (not just the current search or place filter). */
     val isEmpty: Boolean get() = !isLoading && allCount == 0
 
+    /** Shown items already past their date; what "throw away expired" removes. */
+    val expiredItems: List<DashboardItem> get() = critical.filter { it.daysLeft < 0 }
+
     /** Critical items that are not expired yet, i.e. what a rescue recipe can still use. */
     val hasRescuableItems: Boolean get() = critical.any { it.daysLeft >= 0 }
 
@@ -67,6 +72,12 @@ data class DashboardUiState(
 enum class PantryFilter(val groups: List<FreshnessStatus>) {
     SAFE(listOf(FreshnessStatus.FRESH)),
     USE_SOON(listOf(FreshnessStatus.CRITICAL, FreshnessStatus.WARNING)),
+
+    /** Only the items to keep an eye on (the summary's amber count). */
+    SOON(listOf(FreshnessStatus.WARNING)),
+
+    /** Only the items to use now (the summary's red count). */
+    URGENT(listOf(FreshnessStatus.CRITICAL)),
 }
 
 enum class RemovalReason { CONSUMED, WASTED }
@@ -120,13 +131,21 @@ sealed interface DashboardIntent {
 
     data class UndoRemoval(val itemId: Long) : DashboardIntent
 
+    /** Throws away every expired item currently shown, in one tap. */
+    data object DiscardExpired : DashboardIntent
+
+    data class UndoDiscardExpired(val itemIds: List<Long>) : DashboardIntent
+
     data object ScanNewPhoto : DashboardIntent
 
     data object OpenRescueRecipe : DashboardIntent
 
     data object OpenSettings : DashboardIntent
 
-    data object OpenAccount : DashboardIntent
+    data object OpenNotifications : DashboardIntent
+
+    /** The streak badge was tapped. */
+    data object OpenStatistics : DashboardIntent
 
     data object OpenAddItem : DashboardIntent
 
@@ -155,7 +174,9 @@ sealed interface DashboardEffect {
 
     data object NavigateToSettings : DashboardEffect
 
-    data object NavigateToAccount : DashboardEffect
+    data object NavigateToNotifications : DashboardEffect
+
+    data object NavigateToStatistics : DashboardEffect
 
     data class ItemAdded(val itemName: String) : DashboardEffect
 
@@ -165,6 +186,9 @@ sealed interface DashboardEffect {
         val itemName: String,
         val reason: RemovalReason,
     ) : DashboardEffect
+
+    /** Several expired items were thrown away at once; the UI offers an undo. */
+    data class ShowExpiredDiscarded(val itemIds: List<Long>) : DashboardEffect
 
     data class ShowMessage(@param:StringRes val messageRes: Int) : DashboardEffect
 

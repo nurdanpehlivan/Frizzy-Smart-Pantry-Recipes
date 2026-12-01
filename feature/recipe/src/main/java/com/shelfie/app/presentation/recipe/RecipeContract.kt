@@ -65,6 +65,9 @@ sealed interface RecipeIntent {
 
     data object ToggleFavorite : RecipeIntent
 
+    /** Deletes a recipe opened from the history (after the screen asked). */
+    data object Delete : RecipeIntent
+
     /** "I cooked it": uses up the pantry items and marks the recipe as cooked. */
     data object MarkCooked : RecipeIntent
 
@@ -82,6 +85,9 @@ sealed interface RecipeEffect {
     data class AddedToShoppingList(val addedCount: Int) : RecipeEffect
 
     data object LeftoversSaved : RecipeEffect
+
+    /** The recipe was deleted; the screen closes. */
+    data object Deleted : RecipeEffect
 
     data class ShowMessage(@param:StringRes val messageRes: Int) : RecipeEffect
 }

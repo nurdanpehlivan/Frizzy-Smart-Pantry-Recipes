@@ -1,7 +1,6 @@
 package com.shelfie.app.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -11,92 +10,93 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
 
-/** Warm cream page, white cards, leaf-green actions, carrot for cooking. */
+/** White page, ink text, one green accent (DESIGN.md). Tertiary is green too: no second accent. */
 private val LightColorScheme = lightColorScheme(
     primary = Leaf,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDDF5E3),
-    onPrimaryContainer = Color(0xFF0B3D1E),
+    primaryContainer = LeafSoft,
+    onPrimaryContainer = LeafDeep,
     inversePrimary = LeafLight,
-    secondary = Color(0xFF6B5E52),
+    secondary = InkSub,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF4EBE1),
-    onSecondaryContainer = Color(0xFF2E241B),
-    tertiary = Carrot,
+    secondaryContainer = PaperSoft,
+    onSecondaryContainer = Ink,
+    tertiary = Leaf,
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFE6D6),
-    onTertiaryContainer = Color(0xFF5A2408),
-    error = Color(0xFFD92D20),
+    tertiaryContainer = LeafSoft,
+    onTertiaryContainer = LeafDeep,
+    error = Color(0xFFC93C2D),
     onError = Color.White,
-    errorContainer = Color(0xFFFEE4E2),
-    onErrorContainer = Color(0xFF7A1712),
-    background = Cream,
-    onBackground = WarmInk,
-    surface = Cream,
-    onSurface = WarmInk,
-    surfaceVariant = Color(0xFFF2E8DC),
-    onSurfaceVariant = Color(0xFF7A6F66),
-    outline = Color(0xFFB8AA9C),
-    outlineVariant = Color(0xFFEFE5D8),
-    inverseSurface = WarmInk,
-    inverseOnSurface = Color(0xFFFFF4E8),
-    surfaceTint = Leaf,
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFFF4E8),
-    surfaceContainer = Color(0xFFFBEFE2),
-    surfaceContainerHigh = Color(0xFFF5E8DA),
-    surfaceContainerHighest = Color(0xFFEFE1D1),
+    errorContainer = Color(0xFFFBE9E6),
+    onErrorContainer = Color(0xFF7A1F15),
+    background = Paper,
+    onBackground = Ink,
+    surface = Paper,
+    onSurface = Ink,
+    surfaceVariant = PaperSoft,
+    onSurfaceVariant = InkSub,
+    outline = Color(0xFFC9C5BD),
+    outlineVariant = Rule,
+    inverseSurface = Ink,
+    inverseOnSurface = Paper,
+    surfaceTint = Color.Transparent,
+    surfaceContainerLowest = Paper,
+    surfaceContainerLow = Color(0xFFFAF9F6),
+    surfaceContainer = PaperSoft,
+    surfaceContainerHigh = Color(0xFFEFECE6),
+    surfaceContainerHighest = Color(0xFFE8E4DD),
 )
 
-/** Warm espresso rather than blue-black, so the dark theme still feels like a kitchen. */
+/** Neutral near-black rather than warm espresso, matching the white light theme. */
 private val DarkColorScheme = darkColorScheme(
-    primary = LeafLight,
-    onPrimary = Color(0xFF053019),
-    primaryContainer = Color(0xFF12452A),
-    onPrimaryContainer = Color(0xFFC7F5D6),
+    primary = LeafNight,
+    onPrimary = Color(0xFF06240F),
+    primaryContainer = LeafNightContainer,
+    onPrimaryContainer = Color(0xFFCDEFD9),
     inversePrimary = Leaf,
-    secondary = Color(0xFFD6C6B6),
-    onSecondary = Color(0xFF392D22),
-    secondaryContainer = Color(0xFF2E2721),
-    onSecondaryContainer = Color(0xFFF1E3D4),
-    tertiary = Color(0xFFFF9A62),
-    onTertiary = Color(0xFF4A1E06),
-    tertiaryContainer = Color(0xFF4A2513),
-    onTertiaryContainer = Color(0xFFFFDCC8),
-    error = Color(0xFFF87171),
-    onError = Color(0xFF450A0A),
-    errorContainer = Color(0xFF7A1712),
-    onErrorContainer = Color(0xFFFEE4E2),
-    background = Espresso,
-    onBackground = Color(0xFFF6EEE6),
-    surface = Espresso,
-    onSurface = Color(0xFFF6EEE6),
-    surfaceVariant = Color(0xFF3A332C),
-    onSurfaceVariant = Color(0xFFB5A99C),
-    outline = Color(0xFF8A7E72),
-    outlineVariant = Color(0xFF3A332C),
-    inverseSurface = Color(0xFFF6EEE6),
-    inverseOnSurface = Color(0xFF2A2420),
-    surfaceTint = LeafLight,
-    surfaceContainerLowest = Color(0xFF191511),
-    surfaceContainerLow = Color(0xFF1B1713),
-    surfaceContainer = Color(0xFF1E1A16),
-    surfaceContainerHigh = Color(0xFF29241F),
-    surfaceContainerHighest = Color(0xFF332D27),
+    secondary = Color(0xFFA7B0AA),
+    onSecondary = Color(0xFF1C201E),
+    secondaryContainer = Color(0xFF232825),
+    onSecondaryContainer = Color(0xFFE6E9E7),
+    tertiary = LeafNight,
+    onTertiary = Color(0xFF06240F),
+    tertiaryContainer = LeafNightContainer,
+    onTertiaryContainer = Color(0xFFCDEFD9),
+    error = Color(0xFFE5776B),
+    onError = Color(0xFF3A0B06),
+    errorContainer = Color(0xFF4A1E19),
+    onErrorContainer = Color(0xFFFAD9D4),
+    background = Night,
+    onBackground = Color(0xFFE6E9E7),
+    surface = Night,
+    onSurface = Color(0xFFE6E9E7),
+    surfaceVariant = Color(0xFF232825),
+    onSurfaceVariant = Color(0xFFA7B0AA),
+    outline = Color(0xFF6B746F),
+    outlineVariant = Color(0xFF2C322E),
+    inverseSurface = Color(0xFFE6E9E7),
+    inverseOnSurface = Ink,
+    surfaceTint = Color.Transparent,
+    // Each layer a step lighter than the one below it, the page darkest.
+    surfaceContainerLowest = Color(0xFF171B19),
+    surfaceContainerLow = Color(0xFF1B1F1D),
+    surfaceContainer = Color(0xFF1F2421),
+    surfaceContainerHigh = Color(0xFF252A27),
+    surfaceContainerHighest = Color(0xFF2C322E),
 )
 
 /**
- * One radius scale for the whole app: chips and fields 12, cards 16–24, sheets and heroes 28+.
- * Buttons stay fully rounded (Material's default) so they never look like cards.
+ * Radius by role (DESIGN.md): checkboxes and small tiles 8, fields and chips 12, buttons 16,
+ * cards 20, sheets 24. Nothing is pill-shaped by default.
  */
 private val ShelfieShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    extraSmall = FrizzyShapes.S,
+    small = FrizzyShapes.M,
+    medium = FrizzyShapes.L,
+    large = FrizzyShapes.L,
+    extraLarge = FrizzyShapes.XL,
 )
 
 /**

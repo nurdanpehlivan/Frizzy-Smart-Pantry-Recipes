@@ -1,23 +1,37 @@
 package com.shelfie.app.presentation.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.shelfie.app.domain.model.FreshnessStatus
 
-// region Brand: "fresh market". Leaf green on warm cream, with a carrot accent (tertiary).
+// region Brand: white kitchen, one green. See DESIGN.md.
 //
-// The app is about food that's still good: the palette is light, warm and appetising, like a
-// market stall in the morning, not a dashboard. Green means fresh and "go"; carrot is the
-// cooking accent (recipes, the rescue banner). Status colours (red / honey / green) are only
-// ever paired with a label, so the carrot accent never has to carry meaning on its own.
+// White surfaces, near-black ink and Frizzy green as the only accent. Red and amber mean
+// "use it soon" and nothing else; chart colours have their own colour-blind-safe pair. There is
+// no cream page and no orange cooking accent any more.
 
-val Leaf = Color(0xFF23974F)
-val LeafDeep = Color(0xFF1B7A40)
+val Leaf = Color(0xFF1F8A48)
+val LeafDeep = Color(0xFF145A30)
 val LeafLight = Color(0xFF5BD48A)
-val Cream = Color(0xFFFFF9F2)
-val WarmInk = Color(0xFF2A2420)
-val Carrot = Color(0xFFE8692A)
-val Espresso = Color(0xFF15120F)
+val LeafSoft = Color(0xFFE8F5EC)
+val Paper = Color(0xFFFFFFFF)
+val PaperSoft = Color(0xFFF5F3EF)
+val Ink = Color(0xFF1F2421)
+val InkSub = Color(0xFF4E5651)
+val Rule = Color(0xFFECE9E3)
+val Night = Color(0xFF121614)
+
+// Dark theme: one calm green instead of neon, on a green-tinted charcoal; layers get lighter as
+// they rise, so cards sit above the page rather than sinking into it.
+val LeafNight = Color(0xFF57B97F)
+val LeafNightContainer = Color(0xFF1D4A30)
+
+/** The scan action, flat green in both themes. Kept as a brush so callers need no change. */
+val ScanGradient = Brush.linearGradient(listOf(Leaf, Leaf))
+
+/** White on [Leaf] reaches 4.6:1. */
+val OnScanGradient = Color.White
 
 // endregion
 
@@ -43,15 +57,15 @@ data class FreshnessPalette(
 }
 
 val LightFreshnessPalette = FreshnessPalette(
-    critical = StatusColors(Color(0xFFDC2626), Color(0xFFFEE4E2), Color(0xFF7A1712)),
-    warning = StatusColors(Color(0xFFCA8A04), Color(0xFFFEF3C7), Color(0xFF713F12)),
-    fresh = StatusColors(Color(0xFF16A34A), Color(0xFFDCFCE7), Color(0xFF14532D)),
+    critical = StatusColors(Color(0xFFC93C2D), Color(0xFFFBE9E6), Color(0xFF7A1F15)),
+    warning = StatusColors(Color(0xFFE3A21A), Color(0xFFFDF3DC), Color(0xFF6B4708)),
+    fresh = StatusColors(Leaf, LeafSoft, LeafDeep),
 )
 
 val DarkFreshnessPalette = FreshnessPalette(
-    critical = StatusColors(Color(0xFFF87171), Color(0xFF3B1A18), Color(0xFFFCA5A5)),
-    warning = StatusColors(Color(0xFFFACC15), Color(0xFF3A3010), Color(0xFFFDE68A)),
-    fresh = StatusColors(Color(0xFF4ADE80), Color(0xFF14321F), Color(0xFFBBF7D0)),
+    critical = StatusColors(Color(0xFFE5776B), Color(0xFF3A1D1A), Color(0xFFF4B4AC)),
+    warning = StatusColors(Color(0xFFE0B24A), Color(0xFF3A2F14), Color(0xFFF2D58F)),
+    fresh = StatusColors(LeafNight, Color(0xFF173523), Color(0xFFBFE8CF)),
 )
 
 /**
@@ -61,9 +75,11 @@ val DarkFreshnessPalette = FreshnessPalette(
 @Immutable
 data class ChartPalette(val rescued: Color, val wasted: Color)
 
-val LightChartPalette = ChartPalette(rescued = Color(0xFF0F9D7A), wasted = Color(0xFFEA580C))
+// Eaten in the brand green, waste in orange: unlike green and red, the pair stays apart for
+// colour-blind eyes, and red keeps its one meaning (urgent) in the pantry.
+val LightChartPalette = ChartPalette(rescued = Leaf, wasted = Color(0xFFEA580C))
 
-val DarkChartPalette = ChartPalette(rescued = Color(0xFF2DD4BF), wasted = Color(0xFFFB923C))
+val DarkChartPalette = ChartPalette(rescued = LeafNight, wasted = Color(0xFFF0904A))
 
 /**
  * Colours Material's scheme has no slot for.
@@ -73,7 +89,7 @@ val DarkChartPalette = ChartPalette(rescued = Color(0xFF2DD4BF), wasted = Color(
  *   [heroBorder] outlines it. Light on purpose: the app has no solid dark-green blocks.
  * - [glassTop]/[glassBottom]/[glassBorder]: the card surface. In light mode a white card with a
  *   warm hairline on the cream page; in dark mode a faint sheen over the espresso background.
- * - [glow]: coloured shadow of primary elements (the scan button, the active tab).
+ * - [glow]: transparent: the design uses no coloured shadows (DESIGN.md), kept for callers.
  */
 @Immutable
 data class ShelfieExtendedColors(
@@ -90,27 +106,27 @@ data class ShelfieExtendedColors(
 )
 
 val LightExtendedColors = ShelfieExtendedColors(
-    hero = Color(0xFFE6F5EB),
-    onHero = Color(0xFF154D2B),
-    onHeroVariant = Color(0xFF4A6E57),
-    heroTile = Color.White.copy(alpha = 0.8f),
-    heroBorder = Leaf.copy(alpha = 0.22f),
-    glassTop = Color.White,
-    glassBottom = Color(0xFFFFFDF9),
-    glassBorder = Color(0xFFF0E6D8),
-    glow = Leaf.copy(alpha = 0.35f),
-    navBar = Color.White.copy(alpha = 0.97f),
+    hero = LeafSoft,
+    onHero = LeafDeep,
+    onHeroVariant = Color(0xFF2F5E41),
+    heroTile = Paper,
+    heroBorder = Color.Transparent,
+    glassTop = Paper,
+    glassBottom = Paper,
+    glassBorder = Rule,
+    glow = Color.Transparent,
+    navBar = Paper,
 )
 
 val DarkExtendedColors = ShelfieExtendedColors(
-    hero = Color(0xFF18271D),
-    onHero = Color(0xFFD6F3E0),
-    onHeroVariant = Color(0xFF9FC8AE),
-    heroTile = Color.White.copy(alpha = 0.08f),
-    heroBorder = LeafLight.copy(alpha = 0.18f),
-    glassTop = Color.White.copy(alpha = 0.06f),
-    glassBottom = Color.White.copy(alpha = 0.03f),
-    glassBorder = Color.White.copy(alpha = 0.09f),
-    glow = LeafLight.copy(alpha = 0.45f),
-    navBar = Color(0xFF1E1A16).copy(alpha = 0.96f),
+    hero = Color(0xFF182A20),
+    onHero = Color(0xFFD6F0E0),
+    onHeroVariant = Color(0xFFA3C9B2),
+    heroTile = Color(0xFF1F2421),
+    heroBorder = Color.Transparent,
+    glassTop = Color(0xFF171B19),
+    glassBottom = Color(0xFF171B19),
+    glassBorder = Color(0xFF2C322E),
+    glow = Color.Transparent,
+    navBar = Color(0xFF161A18),
 )

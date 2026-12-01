@@ -10,14 +10,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,10 +28,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,32 +41,45 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.Category
 import com.shelfie.app.domain.model.FoodCategories
+import com.shelfie.app.domain.model.FreshnessStatus
 import com.shelfie.app.domain.model.MeasurementUnit
 import com.shelfie.app.domain.model.PantryItem
 import com.shelfie.app.domain.model.ShelfLife
 import com.shelfie.app.domain.model.StorageLocation
+import com.shelfie.app.presentation.common.FreshnessRing
 import com.shelfie.app.presentation.common.daysLeftText
 import com.shelfie.app.presentation.common.emoji
+import com.shelfie.app.presentation.common.foodEmoji
 import com.shelfie.app.presentation.common.formatQuantity
 import com.shelfie.app.presentation.common.labelRes
 import com.shelfie.app.presentation.common.parseQuantity
 import com.shelfie.app.presentation.common.shelfieFilterChipColors
-import kotlinx.coroutines.launch
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTabs
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.RowDivider
+import com.shelfie.app.presentation.designsystem.SelectRow
+import com.shelfie.app.presentation.theme.extendedColors
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -117,22 +129,38 @@ fun EditItemSheet(
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
     }
 
+    val nameFocus = remember { FocusRequester() }
+    // A new item starts with the keyboard open on the name: that is always the first thing typed.
+    LaunchedEffect(Unit) {
+        if (item.name.isBlank()) runCatching { nameFocus.requestFocus() }
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        // Scrolling the form must not drag the whole sheet away; it closes with Cancel, back or a tap outside.
+        sheetGesturesEnabled = false,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
+        Column(modifier = Modifier.fillMaxWidth().imePadding()) {
         Column(
             modifier = Modifier
+                .weight(1f, fill = false)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
+            )
+            // How it will look in the pantry, live while typing: emoji, ring and days left.
+            ItemPreview(
+                name = name.trim(),
+                category = category,
+                location = location,
+                previewItem = item.copy(name = name.trim(), category = category, expiryDate = LocalDate.ofEpochDay(expiryEpochDay)),
             )
             headerContent()
 
@@ -155,8 +183,8 @@ fun EditItemSheet(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Next,
                 ),
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth(),
+                shape = FieldShape,
+                modifier = Modifier.fillMaxWidth().focusRequester(nameFocus),
             )
 
             OutlinedTextField(
@@ -169,57 +197,42 @@ fun EditItemSheet(
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Done,
                 ),
-                shape = MaterialTheme.shapes.small,
+                shape = FieldShape,
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            SectionLabel(R.string.scanner_edit_unit)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MeasurementUnit.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == unit,
-                        onClick = { unit = option },
-                        label = { Text(stringResource(option.labelRes)) },
-                        shape = CircleShape,
-                        colors = shelfieFilterChipColors(),
-                    )
-                }
-            }
-
-            SectionLabel(R.string.scanner_edit_category)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Category.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == category,
-                        onClick = {
-                            category = option
-                            categoryTouched = true
-                            if (!locationTouched) location = option.defaultLocation
-                            reestimate()
-                        },
-                        label = { Text("${option.emoji} ${stringResource(option.labelRes)}") },
-                        shape = CircleShape,
-                        colors = shelfieFilterChipColors(),
-                    )
-                }
+            // Choices as settings-style rows and tabs, not walls of chips (DESIGN.md).
+            Column {
+                SelectRow(
+                    title = stringResource(R.string.scanner_edit_unit),
+                    options = MeasurementUnit.entries.map { it to stringResource(it.labelRes) },
+                    selected = unit,
+                    onSelect = { unit = it },
+                )
+                RowDivider()
+                SelectRow(
+                    title = stringResource(R.string.scanner_edit_category),
+                    options = Category.entries.map { it to stringResource(it.labelRes) },
+                    selected = category,
+                    onSelect = {
+                        category = it
+                        categoryTouched = true
+                        if (!locationTouched) location = it.defaultLocation
+                        reestimate()
+                    },
+                )
             }
 
             SectionLabel(R.string.edit_location)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StorageLocation.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == location,
-                        onClick = {
-                            location = option
-                            locationTouched = true
-                            reestimate()
-                        },
-                        label = { Text(stringResource(option.labelRes)) },
-                        shape = CircleShape,
-                        colors = shelfieFilterChipColors(),
-                    )
-                }
-            }
+            FrizzyTabs(
+                labels = StorageLocation.entries.map { stringResource(it.labelRes) },
+                selectedIndex = StorageLocation.entries.indexOf(location),
+                onSelect = {
+                    location = StorageLocation.entries[it]
+                    locationTouched = true
+                    reestimate()
+                },
+            )
 
             ExpiryPicker(
                 expiry = LocalDate.ofEpochDay(expiryEpochDay),
@@ -229,13 +242,21 @@ fun EditItemSheet(
                 },
                 isEstimate = !expiryTouched,
             )
+        }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = ::closeSheet, modifier = Modifier.height(52.dp)) {
+            // Outside the scrolling part, so saving never needs a scroll to the bottom.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                FrizzyTextButton(onClick = ::closeSheet, modifier = Modifier.height(52.dp)) {
                     Text(stringResource(R.string.action_cancel))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(
+                FrizzyButton(
                     enabled = isValid,
                     modifier = Modifier.weight(1f).height(52.dp),
                     onClick = {
@@ -259,7 +280,53 @@ fun EditItemSheet(
 
 @Composable
 private fun SectionLabel(textRes: Int) {
-    Text(text = stringResource(textRes), style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = stringResource(textRes),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+private val FieldShape = FrizzyShapes.L
+
+/** The item as the pantry will show it, updated as the form changes. */
+@Composable
+private fun ItemPreview(name: String, category: Category, location: StorageLocation, previewItem: PantryItem) {
+    val extended = MaterialTheme.extendedColors
+    val today = remember { LocalDate.now() }
+    val expiry = previewItem.expiryDate
+    val status = FreshnessStatus.from(expiry, today)
+    Surface(
+        shape = FrizzyShapes.L,
+        color = extended.hero,
+        contentColor = extended.onHero,
+        border = BorderStroke(1.dp, extended.heroBorder),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            FreshnessRing(
+                emoji = if (name.isBlank()) category.emoji else foodEmoji(name, category),
+                shelfLifeLeft = previewItem.shelfLifeLeft(today),
+                status = status,
+                size = 56.dp,
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = name.ifBlank { stringResource(R.string.edit_preview_placeholder) },
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = daysLeftText(ChronoUnit.DAYS.between(today, expiry)) + ", " + stringResource(location.labelRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = extended.onHeroVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
 }
 
 /**
@@ -295,9 +362,9 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
             }
             Surface(
                 onClick = { showCalendar = true },
-                shape = CircleShape,
+                shape = FrizzyShapes.M,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(1.dp, MaterialTheme.extendedColors.glassBorder),
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 8.dp),
@@ -358,7 +425,7 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
                     selected = expiry == date,
                     onClick = { onExpiryChange(date) },
                     label = { Text(stringResource(labelRes)) },
-                    shape = CircleShape,
+                    shape = FrizzyShapes.S,
                     colors = shelfieFilterChipColors(),
                 )
             }
@@ -373,7 +440,7 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
         DatePickerDialog(
             onDismissRequest = { showCalendar = false },
             confirmButton = {
-                TextButton(
+                FrizzyTextButton(
                     onClick = {
                         pickerState.selectedDateMillis?.let { millis ->
                             onExpiryChange(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
@@ -383,7 +450,7 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
                 ) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) }
+                FrizzyTextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         ) {
             DatePicker(state = pickerState)
