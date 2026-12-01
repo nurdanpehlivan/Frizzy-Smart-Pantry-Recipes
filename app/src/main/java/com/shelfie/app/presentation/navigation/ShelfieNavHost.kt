@@ -3,9 +3,8 @@ package com.shelfie.app.presentation.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,22 +12,21 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +34,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,7 +52,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navDeepLink
 import com.shelfie.app.core.ui.R
-import com.shelfie.app.presentation.common.glow
 import com.shelfie.app.presentation.dashboard.DashboardRoute
 import com.shelfie.app.presentation.history.RecipeHistoryRoute
 import com.shelfie.app.presentation.mealplan.MealPlanRoute
@@ -69,11 +65,9 @@ import com.shelfie.app.presentation.settings.NotificationsRoute
 import com.shelfie.app.presentation.settings.SettingsRoute
 import com.shelfie.app.presentation.shopping.ShoppingListRoute
 import com.shelfie.app.presentation.statistics.StatisticsRoute
-import com.shelfie.app.presentation.theme.OnScanGradient
-import com.shelfie.app.presentation.theme.ScanGradient
 import com.shelfie.app.presentation.theme.extendedColors
-import kotlinx.serialization.Serializable
 import kotlin.reflect.KClass
+import kotlinx.serialization.Serializable
 
 @Serializable
 data object DashboardDestination
@@ -92,6 +86,10 @@ data object MealPlanDestination
 
 @Serializable
 data object PremiumDestination
+
+/** The Premium page as the one-time offer after onboarding, with "Not now". */
+@Serializable
+data object PremiumOfferDestination
 
 @Serializable
 data object ShoppingListDestination
@@ -152,8 +150,17 @@ fun ShelfieNavHost(
     navController: NavHostController = rememberNavController(),
     inviteCode: String? = null,
     onInviteCodeHandled: () -> Unit = {},
+    openTrialOffer: Boolean = false,
+    onTrialOfferOpened: () -> Unit = {},
     shellViewModel: ShellViewModel = hiltViewModel(),
 ) {
+    // Right after onboarding, once: the trial offer, skippable with "Not now".
+    LaunchedEffect(openTrialOffer) {
+        if (openTrialOffer) {
+            navController.navigate(PremiumOfferDestination) { launchSingleTop = true }
+            onTrialOfferOpened()
+        }
+    }
     val unseenActivity by shellViewModel.unseenActivity.collectAsStateWithLifecycle()
     // Installed from a family invite: open "join" with the code filled in, once.
     LaunchedEffect(inviteCode) {
@@ -213,6 +220,7 @@ fun ShelfieNavHost(
 
                 DashboardRoute(
                     onNavigateToScanner = { navigateToScanner() },
+                    onOpenPremium = { navController.navigate(PremiumDestination) { launchSingleTop = true } },
                     onNavigateToRecipe = { navigateToRecipe() },
                     onNavigateToSettings = {
                         navController.navigate(SettingsDestination) { launchSingleTop = true }
@@ -294,6 +302,7 @@ fun ShelfieNavHost(
                     onOpenPremium = { navController.navigate(PremiumDestination) { launchSingleTop = true } },
                     onOpenNotifications = { navController.navigate(NotificationsDestination) { launchSingleTop = true } },
                     onOpenStatistics = { navController.navigate(StatisticsDestination) { launchSingleTop = true } },
+                    onOpenSettings = { navController.navigate(SettingsDestination) { launchSingleTop = true } },
                 )
             }
             composable<NotificationsDestination>(
@@ -319,6 +328,18 @@ fun ShelfieNavHost(
                     },
                 )
             }
+            composable<PremiumOfferDestination> {
+                PremiumRoute(
+                    onNavigateUp = { navController.navigateUp() },
+                    onOpenSettings = {
+                        navController.navigate(AccountDestination()) {
+                            popUpTo(PremiumOfferDestination) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                    onNotNow = { navController.navigateUp() },
+                )
+            }
             composable<ScannerDestination> {
                 ScannerRoute(
                     onNavigateUp = { navController.navigateUp() },
@@ -336,9 +357,9 @@ fun ShelfieNavHost(
 }
 
 /**
- * Floating glass dock: inset from the screen edges, rounded, with a soft shadow. Two tabs on
- * each side of a raised gradient scan button, the app's most frequent action, right under the
- * thumb. The active tab gets a filled icon on a faint leaf pill; idle tabs are outlined and muted.
+ * Flat bottom bar (DESIGN.md): full width, a hairline on top, no shadow. Two tabs on each side
+ * of the scan action, a green block inside the bar right under the thumb. The active tab gets
+ * a green bar on its top edge and a green icon and label; no pill, no floating button.
  */
 @Composable
 private fun ShelfieNavigationBar(
@@ -348,27 +369,39 @@ private fun ShelfieNavigationBar(
     familyBadge: Int,
 ) {
     val extended = MaterialTheme.extendedColors
-    val shape = RoundedCornerShape(32.dp)
     val (left, right) = TopLevelTab.entries.let { it.take(2) to it.drop(2) }
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 10.dp),
+            .background(extended.navBar),
     ) {
+        HorizontalDivider(color = extended.glassBorder)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(elevation = 20.dp, shape = shape, ambientColor = Color.Black, spotColor = Color.Black)
-                .clip(shape)
-                .background(extended.navBar)
-                .border(1.dp, extended.glassBorder, shape)
-                .padding(horizontal = 6.dp, vertical = 8.dp)
+                .navigationBarsPadding()
+                .height(68.dp)
+                .padding(horizontal = 6.dp)
                 .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             left.forEach { tab -> NavItem(tab = tab, selected = isSelected(tab), badge = 0, onClick = { onTabClick(tab) }) }
-            // Room for the raised scan button drawn on top.
-            Spacer(modifier = Modifier.weight(1f))
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 6.dp)
+                    .size(width = 62.dp, height = 50.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.primary)
+                    .clickable(role = Role.Button, onClick = onScan),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_photo_camera),
+                    contentDescription = stringResource(R.string.dashboard_action_scan),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
             right.forEach { tab ->
                 NavItem(
                     tab = tab,
@@ -378,70 +411,58 @@ private fun ShelfieNavigationBar(
                 )
             }
         }
-        Surface(
-            onClick = onScan,
-            shape = CircleShape,
-            color = Color.Transparent,
-            contentColor = OnScanGradient,
-            border = BorderStroke(4.dp, MaterialTheme.colorScheme.background),
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = (-22).dp)
-                .size(64.dp)
-                .glow(extended.glow, CircleShape, radius = 12.dp)
-                .background(ScanGradient, CircleShape),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_photo_camera),
-                    contentDescription = stringResource(R.string.dashboard_action_scan),
-                    modifier = Modifier.size(28.dp),
-                )
-            }
-        }
     }
 }
 
 @Composable
 private fun RowScope.NavItem(tab: TopLevelTab, selected: Boolean, badge: Int, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val iconColor by animateColorAsState(if (selected) scheme.primary else scheme.onSurfaceVariant, label = "navIcon")
-    val pillColor by animateColorAsState(
-        if (selected) scheme.primary.copy(alpha = 0.14f) else Color.Transparent,
-        label = "navPill",
-    )
+    val color by animateColorAsState(if (selected) scheme.primary else scheme.onSurfaceVariant, label = "navItem")
     Column(
         modifier = Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(20.dp))
-            .selectable(selected = selected, onClick = onClick, role = Role.Tab)
-            .padding(vertical = 4.dp),
+            .fillMaxHeight()
+            .selectable(selected = selected, onClick = onClick, role = Role.Tab),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
-                .size(width = 56.dp, height = 32.dp)
-                .background(pillColor, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            BadgedBox(
-                badge = {
-                    if (badge > 0) Badge { Text(if (badge > MAX_NAV_BADGE) "$MAX_NAV_BADGE+" else "$badge") }
-                },
-            ) {
-                Icon(
-                    painter = painterResource(if (selected) tab.selectedIconRes else tab.iconRes),
-                    contentDescription = null,
-                    tint = iconColor,
-                    modifier = Modifier.size(24.dp),
-                )
+                .fillMaxWidth(0.7f)
+                .height(3.dp)
+                .background(if (selected) scheme.primary else Color.Transparent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)),
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Box {
+            Icon(
+                painter = painterResource(if (selected) tab.selectedIconRes else tab.iconRes),
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(24.dp),
+            )
+            if (badge > 0) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 9.dp, y = (-5).dp)
+                        .height(18.dp)
+                        .widthIn(min = 18.dp)
+                        .background(scheme.error, RoundedCornerShape(9.dp))
+                        .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (badge > MAX_NAV_BADGE) "$MAX_NAV_BADGE+" else "$badge",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onError,
+                    )
+                }
             }
         }
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = stringResource(tab.labelRes),
             style = MaterialTheme.typography.labelMedium,
-            color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
+            color = color,
             maxLines = 1,
         )
     }

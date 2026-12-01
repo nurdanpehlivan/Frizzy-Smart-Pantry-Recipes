@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -73,7 +74,8 @@ private object FrizzyColors {
 /**
  * Shelfie's mascot, a small friendly fridge, drawn in code so it scales crisply and needs no
  * image assets. Idles with a gentle float and blinks; [animated] = false gives a still pose
- * (previews, notifications-style surfaces).
+ * (previews, notifications-style surfaces). [sprout] is the waste-free streak's stage (1–4,
+ * see WasteFreeStreak.sproutStage) grown on top of Frizzy; 0 draws none.
  */
 @Composable
 fun Frizzy(
@@ -82,6 +84,7 @@ fun Frizzy(
     size: Dp = 120.dp,
     animated: Boolean = true,
     contentDescription: String? = null,
+    sprout: Int = 0,
 ) {
     val float = if (animated) rememberLoop(durationMillis = 2600, label = "float") else remember { mutableFloatStateOf(0f) }
     val blink = if (animated) rememberBlink() else remember { mutableFloatStateOf(1f) }
@@ -107,7 +110,7 @@ fun Frizzy(
         val lift = (-dy / (5f * u)).coerceIn(0f, 1f)
         translate(left = offsetX) { drawGroundShadow(u, lift) }
         translate(left = offsetX + dx, top = dy) {
-            drawFrizzy(u, mood, eyeOpen = if (mood == FrizzyMood.SLEEPY) 0f else blink.value, phase = phase)
+            drawFrizzy(u, mood, eyeOpen = if (mood == FrizzyMood.SLEEPY) 0f else blink.value, phase = phase, sprout = sprout)
         }
     }
 }
@@ -121,7 +124,7 @@ private fun DrawScope.drawGroundShadow(u: Float, lift: Float) {
     )
 }
 
-private fun DrawScope.drawFrizzy(u: Float, mood: FrizzyMood, eyeOpen: Float, phase: Float) {
+private fun DrawScope.drawFrizzy(u: Float, mood: FrizzyMood, eyeOpen: Float, phase: Float, sprout: Int) {
     val stroke = Stroke(width = 3f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
     // Little arms behind the body; waving when celebrating.
@@ -166,6 +169,9 @@ private fun DrawScope.drawFrizzy(u: Float, mood: FrizzyMood, eyeOpen: Float, pha
     drawLeaf(center = Offset(32f * u, 27f * u), u = u)
 
     drawFace(u, mood, eyeOpen)
+
+    // The chef's hat sits where the sprout grows.
+    if (sprout > 0 && mood != FrizzyMood.CHEF) drawSprout(u, sprout, SproutColors.Grown)
 
     when (mood) {
         FrizzyMood.CHEF -> drawChefHat(u)
@@ -279,6 +285,75 @@ private fun DrawScope.drawLeaf(center: Offset, u: Float) {
     )
 }
 
+/** Sprout colours: grown in brand greens, or a muted grey for stages not reached yet. */
+private class SproutColors(val dark: Color, val light: Color, val petal: Color, val bloom: Color) {
+    companion object {
+        val Grown = SproutColors(Color(0xFF23974F), Color(0xFF5BD48A), Color.White, Color(0xFFE3A21A))
+        val Muted = SproutColors(Color(0xFFC9C5BD), Color(0xFFDEDAD2), Color.White, Color(0xFFC9C5BD))
+    }
+}
+
+/**
+ * One stage of the sprout on its own, as in the statistics' growth track. Decorative: the
+ * stage name is written next to it.
+ */
+@Composable
+fun SproutMark(stage: Int, modifier: Modifier = Modifier, size: Dp = 32.dp, reached: Boolean = true) {
+    Canvas(modifier = modifier.size(size)) {
+        // The sprout lives in the top 15 of Frizzy's 100 units; scale that band to the mark.
+        val u = this.size.height / 16f
+        translate(left = this.size.width / 2 - 50f * u, top = 0.5f * u) {
+            drawSprout(u, stage, if (reached) SproutColors.Grown else SproutColors.Muted)
+            drawLine(
+                if (reached) Color(0xFFBFE3D4) else Color(0xFFDEDAD2),
+                Offset(43f * u, 14.6f * u),
+                Offset(57f * u, 14.6f * u),
+                1.4f * u,
+                StrokeCap.Round,
+            )
+        }
+    }
+}
+
+/**
+ * The streak's sprout growing from the top of the body: two leaves, then a second pair and a
+ * bud, then a third pair, then a flower. It stays inside the canvas (top 14 units).
+ */
+private fun DrawScope.drawSprout(u: Float, stage: Int, colors: SproutColors) {
+    val x = 50f * u
+    val stemTop = when (stage) {
+        1 -> 9f
+        2 -> 4.5f
+        3 -> 2.5f
+        else -> 5f
+    } * u
+    drawLine(colors.dark, Offset(x, 14.5f * u), Offset(x, stemTop), 1.6f * u, StrokeCap.Round)
+    fun leafPair(y: Float, width: Float) {
+        listOf(-1f to colors.dark, 1f to colors.light).forEach { (side, color) ->
+            val center = Offset(x + side * (width / 2 + 0.3f) * u, y * u)
+            rotate(degrees = side * 25f, pivot = center) {
+                drawOval(color, Offset(center.x - width / 2 * u, center.y - width / 4 * u), Size(width * u, width / 2 * u))
+            }
+        }
+    }
+    leafPair(y = 11f, width = 8f)
+    if (stage >= 2) leafPair(y = 7.2f, width = 6.4f)
+    if (stage == 3) leafPair(y = 4f, width = 5.2f)
+    when (stage) {
+        2, 3 -> drawOval(colors.light, Offset(x - 1.3f * u, stemTop - 3f * u), Size(2.6f * u, 4f * u))
+        4 -> {
+            val center = Offset(x, 3.2f * u)
+            repeat(5) { i ->
+                val angle = i * 72f * PI.toFloat() / 180f
+                val petal = Offset(center.x + sin(angle) * 2.3f * u, center.y - kotlin.math.cos(angle) * 2.3f * u)
+                drawCircle(colors.petal, 1.9f * u, petal)
+                drawCircle(colors.bloom, 1.9f * u, petal, style = Stroke(0.6f * u))
+            }
+            drawCircle(colors.bloom, 1.4f * u, center)
+        }
+    }
+}
+
 private fun DrawScope.drawChefHat(u: Float) {
     val outline = Stroke(2.4f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
     val puffs = listOf(Offset(38f * u, 6f * u) to 8f * u, Offset(50f * u, 2f * u) to 9.5f * u, Offset(62f * u, 6f * u) to 8f * u)
@@ -362,3 +437,91 @@ private fun rememberBlink(): State<Float> =
         ),
         label = "blink",
     )
+
+/**
+ * An open fridge in Frizzy's style (same outline, greens and enamel), for the scan screen: a
+ * freezer, two shelves and a crisper drawer with simple flat foods, the door swung open with a
+ * receipt held by the leaf magnet, since receipts can be scanned too. Decorative.
+ */
+@Composable
+fun OpenFridge(modifier: Modifier = Modifier, size: Dp = 200.dp) {
+    Canvas(modifier = modifier.size(size)) {
+        val u = this.size.minDimension / 100f
+        val offsetX = (this.size.width - 100f * u) / 2
+        translate(left = offsetX) { drawOpenFridge(u) }
+    }
+}
+
+private fun DrawScope.drawOpenFridge(u: Float) {
+    val stroke = Stroke(width = 2.6f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val outline = FrizzyColors.outline
+
+    // Ground shadow.
+    drawOval(FrizzyColors.shadow.copy(alpha = 0.12f), Offset(12f * u, 92f * u), Size(80f * u, 5f * u))
+
+    // Cabinet: enamel shell, then the lit inside.
+    val cabinet = Rect(12f * u, 6f * u, 64f * u, 93f * u)
+    drawRoundRect(FrizzyColors.body, cabinet.topLeft, cabinet.size, CornerRadius(10f * u))
+    val inside = Rect(17f * u, 11f * u, 59f * u, 88f * u)
+    drawRoundRect(Color.White, inside.topLeft, inside.size, CornerRadius(5f * u))
+    drawRoundRect(outline, cabinet.topLeft, cabinet.size, CornerRadius(10f * u), style = stroke)
+    drawRoundRect(outline, inside.topLeft, inside.size, CornerRadius(5f * u), style = Stroke(1.6f * u))
+
+    // Freezer split and shelves.
+    drawLine(outline, Offset(inside.left, 33f * u), Offset(inside.right, 33f * u), 2.2f * u, StrokeCap.Round)
+    listOf(52f, 70f).forEach { y ->
+        drawLine(FrizzyColors.handle, Offset(inside.left + 1f * u, y * u), Offset(inside.right - 1f * u, y * u), 2.4f * u, StrokeCap.Round)
+    }
+
+    // Freezer: two ice boxes.
+    drawRoundRect(FrizzyColors.handle.copy(alpha = 0.55f), Offset(21f * u, 21f * u), Size(14f * u, 9f * u), CornerRadius(2f * u))
+    drawRoundRect(FrizzyColors.handle.copy(alpha = 0.55f), Offset(38f * u, 18f * u), Size(16f * u, 12f * u), CornerRadius(2f * u))
+
+    // Top shelf: a milk carton, an orange and a jar.
+    val carton = Path().apply {
+        moveTo(22f * u, 50.5f * u); lineTo(22f * u, 41f * u); lineTo(25f * u, 37f * u)
+        lineTo(30f * u, 37f * u); lineTo(33f * u, 41f * u); lineTo(33f * u, 50.5f * u); close()
+    }
+    drawPath(carton, Color.White)
+    drawPath(carton, outline, style = Stroke(1.5f * u, join = StrokeJoin.Round))
+    drawRect(FrizzyColors.leaf, Offset(22.8f * u, 44f * u), Size(9.4f * u, 3f * u))
+    drawCircle(FrizzyColors.sparkle, radius = 4.5f * u, center = Offset(40f * u, 46f * u))
+    drawRoundRect(FrizzyColors.handle, Offset(47f * u, 40f * u), Size(8f * u, 10.5f * u), CornerRadius(2f * u))
+    drawRoundRect(outline, Offset(46.5f * u, 38.5f * u), Size(9f * u, 2.5f * u), CornerRadius(1f * u))
+
+    // Middle shelf: eggs and a wedge of cheese.
+    listOf(23f, 29f).forEach { x ->
+        drawOval(Color.White, Offset(x * u, 61f * u), Size(5f * u, 7.5f * u))
+        drawOval(outline, Offset(x * u, 61f * u), Size(5f * u, 7.5f * u), style = Stroke(1.3f * u))
+    }
+    val cheese = Path().apply {
+        moveTo(38f * u, 68.5f * u); lineTo(54f * u, 68.5f * u); lineTo(54f * u, 61f * u); close()
+    }
+    drawPath(cheese, Color(0xFFF6C945))
+    drawPath(cheese, outline, style = Stroke(1.3f * u, join = StrokeJoin.Round))
+
+    // Crisper drawer with greens showing through.
+    drawRoundRect(FrizzyColors.bodyShade, Offset(20f * u, 74f * u), Size(36f * u, 11f * u), CornerRadius(3f * u))
+    drawLeaf(center = Offset(30f * u, 77f * u), u = u * 0.9f)
+    drawLeaf(center = Offset(44f * u, 76.5f * u), u = u * 0.8f)
+    drawRoundRect(outline, Offset(20f * u, 74f * u), Size(36f * u, 11f * u), CornerRadius(3f * u), style = Stroke(1.5f * u))
+
+    // The door, swung open to the right, seen at an angle.
+    val door = Path().apply {
+        moveTo(64f * u, 8f * u); lineTo(88f * u, 14f * u); lineTo(88f * u, 86f * u); lineTo(64f * u, 92f * u); close()
+    }
+    drawPath(door, FrizzyColors.bodyTop)
+    drawPath(door, outline, style = stroke)
+    // Door shelves with a bottle each.
+    listOf(40f to 30f, 66f to 56f).forEach { (shelfY, bottleTop) ->
+        drawLine(FrizzyColors.handle, Offset(67f * u, shelfY * u + 1f * u), Offset(85f * u, shelfY * u - 1f * u), 2.2f * u, StrokeCap.Round)
+        drawRoundRect(FrizzyColors.leaf.copy(alpha = 0.8f), Offset(72f * u, bottleTop * u), Size(5f * u, (shelfY - bottleTop - 1f) * u), CornerRadius(2f * u))
+    }
+    // A receipt on the door under the leaf magnet.
+    drawRoundRect(Color.White, Offset(73f * u, 70f * u), Size(11f * u, 13f * u), CornerRadius(1f * u))
+    drawRoundRect(outline, Offset(73f * u, 70f * u), Size(11f * u, 13f * u), CornerRadius(1f * u), style = Stroke(1.2f * u))
+    listOf(74f, 77f, 80f).forEach { y ->
+        drawLine(FrizzyColors.handle, Offset(75f * u, y * u), Offset(82f * u, y * u), 1.1f * u, StrokeCap.Round)
+    }
+    drawLeaf(center = Offset(78.5f * u, 70f * u), u = u * 0.55f)
+}

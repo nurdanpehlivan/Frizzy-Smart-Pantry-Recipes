@@ -79,7 +79,7 @@ class SeedDemoDataReceiver : BroadcastReceiver() {
             expiryDate = today.plusDays(daysLeft),
             isConsumed = removedDaysAgo != null,
             isWasted = wasted,
-            createdAt = now.minus(Duration.ofDays(5)),
+            createdAt = now.minus(Duration.ofDays((removedDaysAgo ?: 0) + 5)),
             updatedAt = removedDaysAgo?.let { now.minus(Duration.ofDays(it)) } ?: now,
         )
 
@@ -97,6 +97,7 @@ class SeedDemoDataReceiver : BroadcastReceiver() {
         val ids = pantryDao.insertAll(active)
 
         // Eight weeks of history so the statistics chart has a shape: mostly eaten, some waste.
+        // Nothing thrown away in the last two weeks, so the waste-free streak shows about 14 days.
         val history = (0 until 8).flatMap { week ->
             val base = week * 7L + 1
             buildList {
@@ -104,8 +105,8 @@ class SeedDemoDataReceiver : BroadcastReceiver() {
                     val (name, category) = EATEN[(week * 3 + i) % EATEN.size]
                     add(item(name, category, 0, removedDaysAgo = base + i))
                 }
-                if (week % 2 == 0) add(item("Lettuce", Category.VEGETABLES, 0, removedDaysAgo = base, wasted = true))
-                if (week == 1 || week == 4) add(item("Cream", Category.DAIRY, 0, removedDaysAgo = base + 2, wasted = true))
+                if (week >= 2 && week % 2 == 0) add(item("Lettuce", Category.VEGETABLES, 0, removedDaysAgo = base, wasted = true))
+                if (week == 5 || week == 7) add(item("Cream", Category.DAIRY, 0, removedDaysAgo = base + 2, wasted = true))
             }
         }
         pantryDao.insertAll(history)
@@ -129,10 +130,27 @@ class SeedDemoDataReceiver : BroadcastReceiver() {
             ),
         )
 
+        // A household member added some of these, and two come from a recipe, so the list shows
+        // the "added by" avatar and the recipe tag.
+        val partner = if (turkish) "ayse@example.com" else "sam@example.com"
+        fun shopping(name: String, amount: String = "", addedBy: String? = null, fromRecipe: Boolean = false, checked: Boolean = false) =
+            ShoppingItemEntity(
+                name = t(name),
+                amount = t(amount),
+                isChecked = checked,
+                createdAt = now,
+                addedBy = addedBy,
+                fromRecipe = fromRecipe,
+            )
         shoppingItemDao.insertAll(
-            listOf("Eggs" to "6 pcs", "Parmesan" to "100 g", "Olive oil" to "", "Garlic" to "1 bulb")
-                .map { (name, amount) -> ShoppingItemEntity(name = t(name), amount = t(amount), isChecked = false, createdAt = now) } +
-                ShoppingItemEntity(name = t("Butter"), amount = "", isChecked = true, createdAt = now),
+            listOf(
+                shopping("Eggs", "6 pcs", addedBy = partner),
+                shopping("Parmesan", "100 g", fromRecipe = true),
+                shopping("Olive oil", addedBy = partner),
+                shopping("Garlic", "1 bulb", fromRecipe = true),
+                shopping("Bananas", addedBy = partner),
+                shopping("Butter", checked = true),
+            ),
         )
     }
 

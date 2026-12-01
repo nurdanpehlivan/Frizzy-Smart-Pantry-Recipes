@@ -23,8 +23,8 @@
     <string name="dashboard_filter_all">Alle %1$d</string>
     <string name="dashboard_swipe_hint">Nach rechts wischen, wenn gegessen, nach links, wenn weggeworfen.</string>
     <string name="dashboard_group_empty">Nichts in dieser Gruppe.</string>
-    <string name="dashboard_item_summary">%1$s %2$s · %3$s</string>
-    <string name="dashboard_badge_urgent">DRINGEND</string>
+    <string name="dashboard_item_summary">%1$s %2$s, %3$s</string>
+    <string name="dashboard_badge_urgent">Dringend</string>
     <string name="dashboard_expires_today">Heute letzter Tag</string>
     <string name="dashboard_expires_tomorrow">Morgen</string>
     <plurals name="dashboard_days_left">
@@ -62,7 +62,7 @@
     </plurals>
 
     <!-- Scanner -->
-    <string name="scanner_title">Regal scannen</string>
+    <string name="scanner_title">Mit Foto hinzufügen</string>
     <string name="scanner_idle_title">Was steht in deinem Regal?</string>
     <string name="scanner_idle_subtitle">Fotografiere deinen Kühlschrank, Vorratsschrank oder Kassenbon und wir listen die Lebensmittel für dich auf.</string>
     <string name="scanner_action_take_photo">Foto aufnehmen</string>
@@ -75,7 +75,7 @@
     </plurals>
     <string name="scanner_review_hint">Tippe auf ein Produkt, um es zu bearbeiten, und entferne alles, was nicht stimmt.</string>
     <string name="scanner_review_empty">Keine Produkte mehr zum Speichern. Versuche ein anderes Foto.</string>
-    <string name="scanner_item_summary">%1$s %2$s · %3$s</string>
+    <string name="scanner_item_summary">%1$s %2$s, %3$s</string>
     <string name="scanner_item_expiry">Mindestens haltbar bis %1$s</string>
     <string name="scanner_action_edit_item">%1$s bearbeiten</string>
     <string name="scanner_action_delete_item">%1$s entfernen</string>
@@ -212,8 +212,8 @@
     <string name="shopping_add">Hinzufügen</string>
     <string name="shopping_suggestions">Kürzlich aufgebraucht</string>
     <plurals name="shopping_to_buy">
-        <item quantity="one">Zu kaufen · %d</item>
-        <item quantity="other">Zu kaufen · %d</item>
+        <item quantity="one">%d Artikel zu kaufen</item>
+        <item quantity="other">%d Artikel zu kaufen</item>
     </plurals>
     <string name="shopping_empty">Deine Liste ist leer.</string>
     <string name="shopping_bought">Gekauft</string>
@@ -228,7 +228,8 @@
     <string name="stats_tile_rescued">rechtzeitig gegessen</string>
     <string name="stats_tile_wasted">weggeworfen</string>
     <string name="stats_tile_savings">geschätzte Ersparnis</string>
-    <string name="stats_tile_savings_detail">geschätzte Ersparnis · %1$d gerade noch gerettet</string>
+    <string name="stats_tile_savings_detail">geschätzte Ersparnis, %1$d gerade noch gerettet</string>
+    <string name="stats_savings_rescued">%1$d gerade noch gerettet</string>
     <string name="stats_tile_wasted_value">weggeworfen (Wert)</string>
     <string name="stats_breakdown_open">Details anzeigen</string>
     <string name="stats_breakdown_saved_hint">%1$d Produkte kurz vor oder nach dem Datum gegessen, die sonst im Müll gelandet wären.</string>
@@ -250,6 +251,7 @@
         <item quantity="other">%d Produkte</item>
     </plurals>
     <string name="stats_footnote">Als Ersparnis zählt nur, was kurz vor oder nach dem Datum gegessen wurde – sonst wäre es im Müll gelandet. Jedes Produkt wird ausgehend vom durchschnittlichen Produktwert in den Einstellungen bewertet, angepasst an Kategorie (Fleisch und Fisch mehr, Grünzeug weniger) und Menge (kg, Packungen, Stück).</string>
+    <string name="stats_how_calculated">Wie wird das berechnet?</string>
 
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
@@ -263,8 +265,8 @@
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tagen</item>
     </plurals>
-    <string name="settings_critical_hint">Kritisch: noch 0–%1$d Tage · Bald fällig: bis zu %2$d Tage</string>
-    <string name="settings_critical_shared">👨‍👩‍👧 Gilt für deinen ganzen Haushalt und das Web-Panel.</string>
+    <string name="settings_critical_hint">Kritisch: noch 0–%1$d Tage, Bald fällig: bis zu %2$d Tage</string>
+    <string name="settings_critical_shared">Gilt für deinen ganzen Haushalt und das Web-Panel.</string>
     <string name="settings_section_statistics">Statistik</string>
     <string name="settings_average_value">Durchschnittlicher Produktwert</string>
     <string name="settings_average_value_hint">Wird nur zur Schätzung deiner Ersparnis verwendet.</string>
@@ -434,6 +436,7 @@
     <string name="premium_terms">Verlängert sich automatisch, bis du in Google Play kündigst. Preise inkl. Steuern.</string>
     <string name="premium_manage">Abo verwalten</string>
     <string name="premium_restore">Käufe wiederherstellen</string>
+    <string name="premium_not_now">Jetzt nicht</string>
     <string name="premium_needs_account">Premium ist an ein Konto gebunden und gilt so auf all deinen Handys und für deinen Haushalt.</string>
     <string name="premium_unavailable">Abos sind auf diesem Gerät gerade nicht verfügbar.</string>
     <string name="premium_granted">Willkommen bei Premium!</string>
@@ -459,6 +462,10 @@
     <string name="household_error_has_members">Entferne zuerst die Mitglieder deines eigenen Haushalts.</string>
 
     <string name="settings_section_appearance">Darstellung</string>
+
+    <string name="settings_theme_title">Design</string>
+
+    <string name="settings_critical_title">Dringend ab</string>
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_system">System</string>
@@ -505,7 +512,7 @@
     <string name="widget_label">Frizzy: bald verbrauchen</string>
     <string name="widget_description">Was zuerst abläuft</string>
     <string name="widget_title">⏳ Bald verbrauchen</string>
-    <string name="widget_empty">Alles frisch 🎉 Nichts läuft bald ab.</string>
+    <string name="widget_empty">Alles frisch. Nichts läuft bald ab.</string>
 
     <string name="onboarding_family_title">Woche planen, mit der Familie teilen</string>
     <string name="onboarding_family_body">Plane die Mahlzeiten der Woche mit deinen Rezepten, setz Fehlendes auf die Liste und teile einen Vorrat mit deinem Haushalt.</string>
@@ -544,7 +551,7 @@
     <string name="recipe_links_video">Video</string>
     <string name="recipe_links_web">Rezeptseiten</string>
     <string name="recipe_search_query">%1$s Rezept</string>
-    <string name="premium_badge_best">Bestes Angebot · %1$d %% sparen</string>
+    <string name="premium_badge_best">Bestes Angebot, %1$d %% sparen</string>
     <string name="premium_trial_then">%1$d Tage gratis, danach Preis wie oben</string>
     <string name="premium_start_trial">%1$d Tage gratis testen</string>
     <string name="premium_nudge_title">Mehr von Frizzy?</string>
@@ -553,10 +560,21 @@
     <string name="premium_nudge_scans">Die kostenlosen Foto-Scans für heute sind aufgebraucht. Premium: 50 am Tag.</string>
     <string name="premium_nudge_recipes">Die kostenlosen Rezepte für heute sind aufgebraucht. Premium: 50 am Tag.</string>
     <string name="premium_nudge_family">Kostenlos sind 2 Personen im Haushalt möglich, mit Premium bis zu 6.</string>
+    <plurals name="ai_allowance_recipes_left">
+        <item quantity="one">Heute noch %d kostenloses Rezept</item>
+        <item quantity="other">Heute noch %d kostenlose Rezepte</item>
+    </plurals>
+    <plurals name="ai_allowance_scans_left">
+        <item quantity="one">Heute noch %d kostenloser Scan</item>
+        <item quantity="other">Heute noch %d kostenlose Scans</item>
+    </plurals>
+    <string name="ai_allowance_recipes_none">Heute keine kostenlosen Rezepte mehr</string>
+    <string name="ai_allowance_scans_none">Heute keine kostenlosen Scans mehr</string>
+    <string name="ai_allowance_more">Mit Premium 50 pro Tag</string>
 
     <!-- Account & family screen, password reset, household activity -->
     <string name="account_screen_title">Konto &amp; Familie</string>
-    <string name="account_card_signed_out">Nicht angemeldet · melde dich an, um mit deiner Familie zu teilen</string>
+    <string name="account_card_signed_out">Nicht angemeldet, melde dich an, um mit deiner Familie zu teilen</string>
     <string name="account_hero_title">Eine Vorratskammer für die ganze Familie</string>
     <string name="account_hero_text">Mit einem kostenlosen Konto werden Vorrat, Einkaufsliste und Rezepte gesichert und mit deiner Familie geteilt. Alle sehen, was hinzugefügt, aufgebraucht oder weggeworfen wurde.</string>
     <string name="account_forgot_password">Passwort vergessen?</string>
@@ -609,7 +627,7 @@
     <string name="activity_recipe_saved">Rezept gespeichert</string>
     <string name="notification_channel_household">Familienaktivität</string>
     <string name="notification_channel_household_description">Was die anderen in deinem Haushalt hinzufügen, aufbrauchen oder wegwerfen.</string>
-    <string name="notification_household_line">%1$s · %2$s: %3$s</string>
+    <string name="notification_household_line">%1$s, %2$s: %3$s</string>
     <plurals name="notification_household_title">
         <item quantity="one">%d Neuigkeit aus deiner Familie</item>
         <item quantity="other">%d Neuigkeiten aus deiner Familie</item>
@@ -645,6 +663,8 @@
         <item quantity="other">%d gekauft, bereit zum Einräumen</item>
     </plurals>
     <string name="shopping_tag_recipe">Rezept</string>
+    <string name="shopping_for_recipe">Für ein Rezept</string>
+    <string name="shopping_deleted">%1$s von der Liste entfernt</string>
     <string name="shopping_added_by">Hinzugefügt von %1$s</string>
 
     <!-- Family tab v2: the household's shared streak and month. -->
@@ -653,7 +673,7 @@
         <item quantity="other">Seit %d Tagen zusammen ohne Verschwendung</item>
     </plurals>
     <string name="household_streak_zero">Startet zusammen eine neue Serie</string>
-    <string name="household_month_summary">Diesen Monat: %1$d gegessen · %2$d weggeworfen</string>
+    <string name="household_month_summary">Diesen Monat: %1$d gegessen, %2$d weggeworfen</string>
 
     <!-- Statistics v2: the streak card and the weight / CO₂ tiles. -->
     <plurals name="stats_streak_unit">
@@ -673,7 +693,7 @@
     <string name="stats_impact_footnote">Gewicht und CO₂ sind Schätzungen aus Art und Menge der Produkte.</string>
 
     <!-- Recipes tab v2: chef Frizzy's card, quick actions and recipe cards. -->
-    <string name="history_counts">%1$d gespeichert · %2$d gekocht</string>
+    <string name="history_counts">%1$d gespeichert, %2$d gekocht</string>
     <plurals name="history_hero_expiring_title">
         <item quantity="one">%d Produkt muss weg</item>
         <item quantity="other">%d Produkte müssen weg</item>
@@ -699,5 +719,34 @@
     <string name="scanner_source_pantry_hint">Schränke</string>
     <string name="scanner_source_receipt_hint">Nach dem Einkauf</string>
     <string name="scanner_tip">Tipp: Gutes Licht und ein Fach pro Foto bringen die besten Ergebnisse.</string>
+    <string name="scanner_hint_short">Kühlschrank, Vorrat oder Kassenbon: ein Regal bei gutem Licht ist am besten.</string>
+    <string name="scanner_sources_title">Was du fotografieren kannst</string>
     <string name="edit_preview_placeholder">Neues Produkt</string>
+
+    <!-- Frizzy's sprout: grows with the waste-free streak (statistics). -->
+    <string name="stats_sprout_stage_1">Keimling</string>
+    <string name="stats_sprout_stage_2">Setzling</string>
+    <string name="stats_sprout_stage_3">Buschig</string>
+    <string name="stats_sprout_stage_4">In Blüte</string>
+    <plurals name="stats_sprout_stage_day">
+        <item quantity="one">Tag %d</item>
+        <item quantity="other">Tag %d</item>
+    </plurals>
+    <plurals name="stats_sprout_next">
+        <item quantity="one">Noch %d Tag, dann wächst Frizzys Pflänzchen.</item>
+        <item quantity="other">Noch %d Tage, dann wächst Frizzys Pflänzchen.</item>
+    </plurals>
+    <plurals name="stats_sprout_next_short">
+        <item quantity="one">Noch %1$d Tag bis %2$s</item>
+        <item quantity="other">Noch %1$d Tage bis %2$s</item>
+    </plurals>
+    <string name="stats_see_all_time">Gesamten Zeitraum ansehen</string>
+    <string name="stats_sprout_full">Frizzys Pflänzchen steht in voller Blüte.</string>
+    <string name="stats_sprout_rule">Wird etwas weggeworfen, geht es eine Stufe zurück.</string>
+
+    <!-- Pantry header and summary (new layout). -->
+    <string name="dashboard_add_short">Hinzufügen</string>
+    <string name="dashboard_add_description">Von Hand oder per Barcode hinzufügen</string>
+    <string name="dashboard_count_soon">Bald</string>
+    <string name="dashboard_count_urgent">Dringend</string>
 </resources>

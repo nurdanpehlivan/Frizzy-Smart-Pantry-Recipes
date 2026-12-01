@@ -1,8 +1,10 @@
 package com.shelfie.app.presentation.shopping
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,11 +27,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -37,7 +40,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -50,7 +52,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -73,14 +77,23 @@ import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.Category
 import com.shelfie.app.domain.model.FoodCategories
 import com.shelfie.app.domain.model.ShoppingItem
-import com.shelfie.app.presentation.common.ScreenHeader
 import com.shelfie.app.presentation.common.MemberAvatar
+import com.shelfie.app.presentation.common.ScreenHeader
 import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.displayName
 import com.shelfie.app.presentation.common.emoji
 import com.shelfie.app.presentation.common.foodEmoji
-import com.shelfie.app.presentation.common.glow
 import com.shelfie.app.presentation.common.labelRes
+import com.shelfie.app.presentation.designsystem.FoodIcon
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyRadius
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.SectionTitle
+import com.shelfie.app.presentation.designsystem.SwipeAction
+import com.shelfie.app.presentation.designsystem.SwipeActionsRow
+import com.shelfie.app.presentation.designsystem.SwipeHint
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.theme.extendedColors
@@ -103,6 +116,15 @@ fun ShoppingListRoute(viewModel: ShoppingListViewModel = hiltViewModel()) {
                     )
                     if (result == SnackbarResult.ActionPerformed) viewModel.stockUp(effect.item)
                 }
+                is ShoppingEffect.Deleted -> launch {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    val result = snackbarHostState.showSnackbar(
+                        message = resources.getString(R.string.shopping_deleted, effect.item.name),
+                        actionLabel = resources.getString(R.string.action_undo),
+                        duration = SnackbarDuration.Short,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) viewModel.restore(effect.item)
+                }
                 is ShoppingEffect.StockedUp -> launch {
                     snackbarHostState.currentSnackbarData?.dismiss()
                     snackbarHostState.showSnackbar(
@@ -124,7 +146,7 @@ fun ShoppingListRoute(viewModel: ShoppingListViewModel = hiltViewModel()) {
 }
 
 /** One rounded card per aisle: rows join into it, only the first and last round their corners. */
-private val GroupRadius = 22.dp
+private val GroupRadius = FrizzyRadius.L
 
 @Composable
 fun ShoppingListScreen(
@@ -137,6 +159,15 @@ fun ShoppingListScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var newItem by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+    // The first row nudges left once to show that rows swipe away, until the user has done it.
+    val showSwipeHint = remember { SwipeHint.shouldShow(context, SWIPE_HINT_KEY) }
+    val hintedId = if (showSwipeHint) state.aisles.firstOrNull()?.items?.firstOrNull()?.id else null
+    val swipe = SwipeCallbacks(
+        hintedId = hintedId,
+        onHintShown = { SwipeHint.markShown(context, SWIPE_HINT_KEY) },
+        onSwiped = { SwipeHint.markLearned(context, SWIPE_HINT_KEY) },
+    )
     fun submit() {
         onAdd(newItem)
         newItem = ""
@@ -161,25 +192,15 @@ fun ShoppingListScreen(
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 48.dp),
+            contentPadding = PaddingValues(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, top = 4.dp, bottom = 48.dp),
         ) {
             item(key = "header") {
                 ScreenHeader(
                     title = stringResource(R.string.shopping_title),
-                    actions = {
-                        if (state.toBuy.isNotEmpty()) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ) {
-                                Text(
-                                    text = pluralStringResource(R.plurals.shopping_to_buy, state.toBuy.size, state.toBuy.size),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                )
-                            }
-                        }
+                    subtitle = if (state.toBuy.isNotEmpty()) {
+                        pluralStringResource(R.plurals.shopping_to_buy, state.toBuy.size, state.toBuy.size)
+                    } else {
+                        null
                     },
                 )
             }
@@ -193,11 +214,11 @@ fun ShoppingListScreen(
             }
 
             if (state.suggestions.isNotEmpty()) {
-                item(key = "suggestionsTitle") { GroupTitle(stringResource(R.string.shopping_suggestions)) }
+                item(key = "suggestionsTitle") { SectionTitle(stringResource(R.string.shopping_suggestions)) }
                 item(key = "suggestions") {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(state.suggestions, key = { it }) { name ->
-                            SuggestionPill(name = name, onClick = { onAdd(name) })
+                            SuggestionTile(name = name, onClick = { onAdd(name) })
                         }
                     }
                 }
@@ -225,16 +246,15 @@ fun ShoppingListScreen(
             // One card per aisle, in walking order through the shop.
             state.aisles.forEach { aisle ->
                 item(key = "aisle_${aisle.category}") {
-                    GroupTitle("${aisle.category.emoji}  ${stringResource(aisle.category.labelRes).uppercase()}")
+                    SectionTitle(stringResource(aisle.category.labelRes))
                 }
-                itemsInGroup(aisle.items, category = { aisle.category }, state.myEmail, onCheckedChange, onDelete)
+                itemsInGroup(aisle.items, category = { aisle.category }, state.myEmail, onCheckedChange, onDelete, swipe)
             }
 
             if (state.bought.isNotEmpty()) {
                 item(key = "boughtTitle") {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        GroupTitle(stringResource(R.string.shopping_bought).uppercase(), modifier = Modifier.weight(1f))
-                        TextButton(onClick = onClearBought, modifier = Modifier.padding(top = 12.dp)) {
+                    SectionTitle(stringResource(R.string.shopping_bought)) {
+                        FrizzyTextButton(onClick = onClearBought) {
                             Text(stringResource(R.string.shopping_clear_bought))
                         }
                     }
@@ -245,6 +265,7 @@ fun ShoppingListScreen(
                     state.myEmail,
                     onCheckedChange,
                     onDelete,
+                    swipe,
                 )
             }
         }
@@ -258,112 +279,128 @@ private fun LazyListScope.itemsInGroup(
     myEmail: String?,
     onCheckedChange: (ShoppingItem, Boolean) -> Unit,
     onDelete: (ShoppingItem) -> Unit,
+    swipe: SwipeCallbacks,
 ) {
     items.forEachIndexed { index, entry ->
         item(key = entry.id) {
-            ShoppingRow(
-                item = entry,
-                emoji = foodEmoji(entry.name, category(entry)),
-                // Your own items need no face; only what someone else in the household added.
-                addedByOther = entry.addedBy?.takeUnless { myEmail != null && it.equals(myEmail, ignoreCase = true) },
-                isFirst = index == 0,
-                isLast = index == items.lastIndex,
-                onCheckedChange = onCheckedChange,
-                onDelete = onDelete,
+            // Deleting is rare, so it lives in a swipe (with undo), not a bin on every row; the
+            // swipe looks and behaves the same as the pantry's.
+            val scheme = MaterialTheme.colorScheme
+            SwipeActionsRow(
+                end = SwipeAction(
+                    label = stringResource(R.string.action_delete),
+                    icon = painterResource(R.drawable.ic_delete),
+                    color = scheme.error,
+                    contentColor = scheme.onError,
+                    onAction = { onDelete(entry) },
+                ),
+                hint = entry.id == swipe.hintedId,
+                onHintShown = swipe.onHintShown,
+                onSwiped = swipe.onSwiped,
                 modifier = Modifier.animateItem(),
-            )
+            ) {
+                ShoppingRow(
+                    item = entry,
+                    emoji = foodEmoji(entry.name, category(entry)),
+                    // Your own items need no face; only what someone else in the household added.
+                    addedByOther = entry.addedBy?.takeUnless { myEmail != null && it.equals(myEmail, ignoreCase = true) },
+                    isFirst = index == 0,
+                    isLast = index == items.lastIndex,
+                    onCheckedChange = onCheckedChange,
+                    onDelete = { onDelete(entry) },
+                )
+            }
         }
     }
 }
 
-@Composable
-private fun GroupTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 4.dp, top = 20.dp, bottom = 8.dp),
-    )
-}
+/** Who gets the swipe hint, and what to remember about it. */
+private class SwipeCallbacks(val hintedId: Long?, val onHintShown: () -> Unit, val onSwiped: () -> Unit)
 
-/** A pill-shaped composer, like a chat input: type, then tap + or Done. */
+private const val SWIPE_HINT_KEY = "shopping"
+
+/**
+ * The composer: one field with its + inside, which turns green once there is something to add.
+ * Done on the keyboard adds too.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddField(value: String, onValueChange: (String) -> Unit, onSubmit: () -> Unit, modifier: Modifier = Modifier) {
     val extended = MaterialTheme.extendedColors
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = { Text(stringResource(R.string.shopping_add_hint)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Done,
-            ),
-            keyboardActions = KeyboardActions(onDone = { onSubmit() }),
-            shape = CircleShape,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-            ),
-            modifier = Modifier
-                .weight(1f)
-                .border(1.dp, extended.glassBorder, CircleShape),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        FilledIconButton(
-            onClick = onSubmit,
-            enabled = value.isNotBlank(),
-            modifier = Modifier
-                .size(56.dp)
-                .then(if (value.isNotBlank()) Modifier.glow(extended.glow, CircleShape, radius = 10.dp) else Modifier),
-        ) {
-            Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.shopping_add))
-        }
-    }
-}
-
-/** "Recently ran out": one tap puts it back on the list. */
-@Composable
-private fun SuggestionPill(name: String, onClick: () -> Unit) {
-    val extended = MaterialTheme.extendedColors
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, extended.glassBorder),
-    ) {
-        Row(
-            modifier = Modifier.padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    val scheme = MaterialTheme.colorScheme
+    val enabled = value.isNotBlank()
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = { Text(stringResource(R.string.shopping_add_hint)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+        trailingIcon = {
             Box(
                 modifier = Modifier
-                    .size(26.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                    .padding(end = FrizzySpacing.XS)
+                    .size(44.dp)
+                    .clip(FrizzyShapes.M)
+                    .background(if (enabled) scheme.primary else Color.Transparent)
+                    .clickable(enabled = enabled, role = Role.Button, onClick = onSubmit),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = foodEmoji(name, FoodCategories.guess(name) ?: Category.OTHER), style = MaterialTheme.typography.labelLarge)
+                Icon(
+                    painter = painterResource(R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.shopping_add),
+                    tint = if (enabled) scheme.onPrimary else scheme.outline,
+                )
             }
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(text = name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            Spacer(modifier = Modifier.width(6.dp))
-            Icon(
-                painter = painterResource(R.drawable.ic_add),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp),
-            )
+        },
+        shape = FrizzyShapes.L,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = scheme.surfaceContainerLowest,
+            unfocusedContainerColor = scheme.surfaceContainerLowest,
+            disabledContainerColor = scheme.surfaceContainerLowest,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .border(1.dp, extended.glassBorder, FrizzyShapes.L),
+    )
+}
+
+/** "Recently ran out": the food as a small tile, like a shelf; one tap puts it back on the list. */
+@Composable
+private fun SuggestionTile(name: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .width(72.dp)
+            .clip(FrizzyShapes.L)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.shopping_add), onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, FrizzyShapes.L),
+            contentAlignment = Alignment.Center,
+        ) {
+            FoodIcon(emoji = foodEmoji(name, FoodCategories.guess(name) ?: Category.OTHER), size = 36.dp)
         }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ShoppingRow(
     item: ShoppingItem,
@@ -372,97 +409,94 @@ private fun ShoppingRow(
     isFirst: Boolean,
     isLast: Boolean,
     onCheckedChange: (ShoppingItem, Boolean) -> Unit,
-    onDelete: (ShoppingItem) -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
     val extended = MaterialTheme.extendedColors
+    // Long press opens a small menu: the visible way to delete, besides the swipe.
+    var menuOpen by remember { mutableStateOf(false) }
+    val deleteLabel = stringResource(R.string.action_delete)
     val top = if (isFirst) GroupRadius else 0.dp
     val bottom = if (isLast) GroupRadius else 0.dp
     val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
     val checkedLabel = stringResource(R.string.shopping_bought)
 
-    Surface(
-        onClick = { onCheckedChange(item, !item.isChecked) },
-        shape = shape,
-        color = if (item.isChecked) scheme.surfaceContainerLow else scheme.surfaceContainerLowest,
-        contentColor = scheme.onSurface,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics {
-                role = Role.Checkbox
-                toggleableState = ToggleableState(item.isChecked)
-                if (item.isChecked) stateDescription = checkedLabel
-            },
-    ) {
-        Column {
-            if (!isFirst) HorizontalDivider(color = extended.glassBorder, modifier = Modifier.padding(start = 56.dp))
-            Row(
-                modifier = Modifier
-                    .heightIn(min = 60.dp)
-                    .padding(start = 8.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // The row is the toggle; this is only its picture, sized like a 44 dp target.
-                Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                    RoundCheck(checked = item.isChecked)
-                }
-                Text(
-                    text = emoji,
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.alpha(if (item.isChecked) 0.5f else 1f),
+    Box(modifier = modifier.fillMaxWidth()) {
+        Surface(
+            shape = shape,
+            color = if (item.isChecked) scheme.surfaceContainerLow else scheme.surfaceContainerLowest,
+            contentColor = scheme.onSurface,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .combinedClickable(
+                    onClick = { onCheckedChange(item, !item.isChecked) },
+                    onLongClick = { menuOpen = true },
+                    onLongClickLabel = deleteLabel,
                 )
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(modifier = Modifier.weight(1f).alpha(if (item.isChecked) 0.6f else 1f)) {
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (item.amount.isNotEmpty()) {
-                        Text(
-                            text = item.amount,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                        )
+                .semantics {
+                    role = Role.Checkbox
+                    toggleableState = ToggleableState(item.isChecked)
+                    if (item.isChecked) stateDescription = checkedLabel
+                },
+        ) {
+            Column {
+                if (!isFirst) HorizontalDivider(color = extended.glassBorder, modifier = Modifier.padding(start = 70.dp))
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = 52.dp)
+                        .padding(end = FrizzySpacing.M),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // The row is the toggle; this is only its picture, sized like a 44 dp target.
+                    // Starts on the same edge as the group titles above.
+                    Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
+                        RoundCheck(checked = item.isChecked)
                     }
-                }
-                if (item.fromRecipe) {
-                    RecipeTag(modifier = Modifier.padding(start = 8.dp))
-                }
-                if (addedByOther != null) {
-                    AddedByAvatar(email = addedByOther, modifier = Modifier.padding(start = 8.dp))
-                }
-                IconButton(onClick = { onDelete(item) }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_delete),
-                        contentDescription = stringResource(R.string.action_delete),
-                        tint = scheme.outline,
-                        modifier = Modifier.size(20.dp),
+                    FoodIcon(
+                        emoji = emoji,
+                        size = 24.dp,
+                        modifier = Modifier.alpha(if (item.isChecked) 0.5f else 1f),
                     )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f).alpha(if (item.isChecked) 0.6f else 1f)) {
+                        Text(
+                            text = item.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        // Amount and, for a recipe's missing ingredient, what it is for; plain text, no tag.
+                        val meta = listOfNotNull(
+                            item.amount.takeIf { it.isNotEmpty() },
+                            if (item.fromRecipe) stringResource(R.string.shopping_for_recipe) else null,
+                        ).joinToString(", ")
+                        if (meta.isNotEmpty()) {
+                            Text(
+                                text = meta,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    if (addedByOther != null) {
+                        AddedByAvatar(email = addedByOther, modifier = Modifier.padding(start = 8.dp))
+                    }
                 }
             }
         }
-    }
-}
-
-/** "Recipe": the item is a missing ingredient a recipe or the meal plan asked for. */
-@Composable
-private fun RecipeTag(modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(
-        shape = CircleShape,
-        color = scheme.tertiaryContainer,
-        contentColor = scheme.onTertiaryContainer,
-        modifier = modifier,
-    ) {
-        Text(
-            text = stringResource(R.string.shopping_tag_recipe),
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-        )
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(deleteLabel) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    onDelete()
+                },
+            )
+        }
     }
 }
 
@@ -503,56 +537,27 @@ private fun RoundCheck(checked: Boolean) {
     }
 }
 
-/** Floating bar once something is ticked off: everything bought goes into the pantry in one tap. */
+
+/** Once something is ticked off: what was bought, and one button that puts it all in the pantry. */
 @Composable
 private fun StockUpBar(count: Int, onStockUp: () -> Unit, modifier: Modifier = Modifier) {
-    val extended = MaterialTheme.extendedColors
-    val shape = RoundedCornerShape(30.dp)
-    Surface(
-        shape = shape,
-        color = extended.onHero,
-        contentColor = extended.hero,
-        shadowElevation = 10.dp,
-        modifier = modifier.fillMaxWidth(),
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(FrizzyShapes.L)
+            .background(scheme.surfaceVariant)
+            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .background(extended.hero.copy(alpha = 0.16f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = count.toString(), style = MaterialTheme.typography.titleSmall)
-            }
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = pluralStringResource(R.plurals.shopping_bought_ready, count, count),
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 2,
-                modifier = Modifier.weight(1f),
-            )
-            Surface(
-                onClick = onStockUp,
-                shape = CircleShape,
-                color = extended.hero,
-                contentColor = extended.onHero,
-            ) {
-                Row(
-                    modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(text = stringResource(R.string.shopping_action_to_pantry), style = MaterialTheme.typography.labelLarge)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
+        Text(
+            text = pluralStringResource(R.plurals.shopping_bought_ready, count, count),
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+            modifier = Modifier.weight(1f),
+        )
+        FrizzyButton(onClick = onStockUp) {
+            Text(text = stringResource(R.string.shopping_action_to_pantry))
         }
     }
 }

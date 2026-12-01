@@ -72,6 +72,12 @@ data class DashboardUiState(
 enum class PantryFilter(val groups: List<FreshnessStatus>) {
     SAFE(listOf(FreshnessStatus.FRESH)),
     USE_SOON(listOf(FreshnessStatus.CRITICAL, FreshnessStatus.WARNING)),
+
+    /** Only the items to keep an eye on (the summary's amber count). */
+    SOON(listOf(FreshnessStatus.WARNING)),
+
+    /** Only the items to use now (the summary's red count). */
+    URGENT(listOf(FreshnessStatus.CRITICAL)),
 }
 
 enum class RemovalReason { CONSUMED, WASTED }

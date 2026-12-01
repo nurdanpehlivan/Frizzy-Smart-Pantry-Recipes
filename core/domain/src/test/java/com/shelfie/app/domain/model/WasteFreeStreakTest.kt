@@ -84,4 +84,38 @@ class WasteFreeStreakTest {
     fun `no summary before the pantry was used`() {
         assertNull(WasteFreeStreak.summary(emptySet(), firstUseDay = null, today = today))
     }
+
+    @Test
+    fun `the sprout grows on day 7, 14 and 30 of an unbroken streak`() {
+        val start = today.minusDays(40)
+        fun stageOn(day: Long) = WasteFreeStreak.sproutStage(emptySet(), start, start.plusDays(day))
+        assertEquals(1, stageOn(6))
+        assertEquals(2, stageOn(7))
+        assertEquals(2, stageOn(13))
+        assertEquals(3, stageOn(14))
+        assertEquals(3, stageOn(29))
+        assertEquals(4, stageOn(30))
+        assertEquals(4, stageOn(40))
+    }
+
+    @Test
+    fun `throwing food away shrinks the sprout one stage, never below the first`() {
+        val start = today.minusDays(40)
+        // Leafy on day 14, back to a seedling on day 15, growing again 7 clean days later.
+        val waste = setOf(start.plusDays(15))
+        assertEquals(2, WasteFreeStreak.sproutStage(waste, start, start.plusDays(15)))
+        assertEquals(2, WasteFreeStreak.sproutStage(waste, start, start.plusDays(21)))
+        assertEquals(3, WasteFreeStreak.sproutStage(waste, start, start.plusDays(22)))
+        // Waste every day keeps the first stage.
+        val daily = (1L..10L).map { start.plusDays(it) }.toSet()
+        assertEquals(1, WasteFreeStreak.sproutStage(daily, start, start.plusDays(10)))
+    }
+
+    @Test
+    fun `the summary carries the sprout stage`() {
+        val summary = WasteFreeStreak.summary(emptySet(), firstUseDay = today.minusDays(12), today = today)
+        assertEquals(2, summary?.sproutStage)
+        // Grew on day 7, so 2 of the next 7 clean days are still needed.
+        assertEquals(2, summary?.daysToNextSproutStage)
+    }
 }

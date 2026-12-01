@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +60,9 @@ import com.shelfie.app.presentation.common.formatQuantity
 import com.shelfie.app.presentation.common.labelRes
 import com.shelfie.app.presentation.common.parseQuantity
 import com.shelfie.app.presentation.common.rememberMoneyFormat
+import com.shelfie.app.presentation.designsystem.FoodIcon
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTonalButton
 import com.shelfie.app.presentation.theme.extendedColors
 
 /** Which total the sheet explains. */
@@ -91,7 +93,7 @@ fun ValueBreakdownSheet(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth().imePadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "total") {
@@ -171,13 +173,13 @@ private fun CategoryGroup(
     ShelfieCard(modifier = modifier.fillMaxWidth(), onClick = onToggle) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = category.emoji, style = MaterialTheme.typography.titleLarge)
+                FoodIcon(emoji = category.emoji, size = 26.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = stringResource(category.labelRes), style = MaterialTheme.typography.titleSmall)
                     Text(
                         text = pluralStringResource(R.plurals.stats_items, items.size, items.size) +
-                            " · ×" + formatQuantity(ItemValue.weight(category)),
+                            ", ×" + formatQuantity(ItemValue.weight(category)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -210,7 +212,7 @@ private const val OPEN_ALL_UP_TO = 5
 private fun BreakdownRow(valued: ValuedItem, format: (Double) -> String) {
     val item = valued.item
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text = item.displayEmoji, style = MaterialTheme.typography.titleMedium)
+        FoodIcon(emoji = item.displayEmoji, size = 22.dp)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(text = item.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -253,7 +255,7 @@ private fun AverageValueEditor(current: Double, currencyCode: String?, onSave: (
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
-        FilledTonalButton(onClick = ::save, enabled = valid && parsed != current, modifier = Modifier.height(56.dp)) {
+        FrizzyTonalButton(onClick = ::save, enabled = valid && parsed != current, modifier = Modifier.height(56.dp)) {
             Text(stringResource(R.string.action_save))
         }
     }

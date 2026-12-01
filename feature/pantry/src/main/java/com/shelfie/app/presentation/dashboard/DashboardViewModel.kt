@@ -127,6 +127,14 @@ class DashboardViewModel @Inject constructor(
         .flatMapLatest { observeWasteFreeStreak(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
+    /** Stage of the sprout on Frizzy's head (1–4), grown by the streak; 0 before the pantry was used. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val sproutStage: StateFlow<Int> = today
+        .flatMapLatest { observeWasteFreeStreak.summary(it) }
+        .map { it?.sproutStage ?: 0 }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), 0)
+
     /** What the rest of the household did since the user last looked; a badge on the family button. */
     val unseenActivity: StateFlow<Int> = householdRepository.unseenActivityCount
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)

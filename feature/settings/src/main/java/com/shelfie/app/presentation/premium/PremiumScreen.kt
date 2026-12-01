@@ -14,19 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +45,10 @@ import com.shelfie.app.presentation.common.HighlightCard
 import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.ShelfieTopBar
 import com.shelfie.app.presentation.common.glow
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyOutlinedButton
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.theme.extendedColors
@@ -63,6 +63,7 @@ import java.util.Locale
 fun PremiumRoute(
     onNavigateUp: () -> Unit,
     onOpenSettings: () -> Unit,
+    onNotNow: (() -> Unit)? = null,
     viewModel: PremiumViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -83,6 +84,7 @@ fun PremiumRoute(
         onBuy = { viewModel.buy(PurchaseHost(context)) },
         manageUrl = viewModel.manageUrl,
         onRestore = viewModel::restore,
+        onNotNow = onNotNow,
     )
 }
 
@@ -97,6 +99,8 @@ fun PremiumScreen(
     onRestore: () -> Unit,
     manageUrl: String = "",
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    /** Set when the page is the one-time offer after onboarding: a clear way to skip it. */
+    onNotNow: (() -> Unit)? = null,
 ) {
     val uriHandler = LocalUriHandler.current
     val isPremium = state.quota?.isPremium == true
@@ -109,14 +113,14 @@ fun PremiumScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
+                .padding(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, top = 4.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             PremiumHero(isPremium = isPremium, premiumUntil = state.quota)
             state.quota?.let { UsageCard(it) }
 
             when {
-                isPremium -> OutlinedButton(
+                isPremium -> FrizzyOutlinedButton(
                     onClick = { uriHandler.openUri(manageUrl) },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) { Text(stringResource(R.string.premium_manage)) }
@@ -124,7 +128,7 @@ fun PremiumScreen(
                 !state.isSignedIn -> ShelfieCard(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.premium_needs_account), style = MaterialTheme.typography.bodyMedium)
-                        Button(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
+                        FrizzyButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.account_sign_in_or_register))
                         }
                     }
@@ -150,7 +154,7 @@ fun PremiumScreen(
                             onClick = { onSelect(offer) },
                         )
                     }
-                    Button(
+                    FrizzyButton(
                         onClick = onBuy,
                         enabled = !state.isWorking,
                         modifier = Modifier.fillMaxWidth().height(56.dp).glow(MaterialTheme.extendedColors.glow, CircleShape),
@@ -160,7 +164,7 @@ fun PremiumScreen(
                         } else {
                             val trialDays = state.selectedOffer?.freeTrialDays
                             Text(
-                                text = "✨ " + if (trialDays != null) {
+                                text = if (trialDays != null) {
                                     stringResource(R.string.premium_start_trial, trialDays)
                                 } else {
                                     stringResource(R.string.premium_upgrade)
@@ -177,8 +181,13 @@ fun PremiumScreen(
                 }
             }
             if (state.isSignedIn) {
-                TextButton(onClick = onRestore, enabled = !state.isWorking, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                FrizzyTextButton(onClick = onRestore, enabled = !state.isWorking, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(stringResource(R.string.premium_restore))
+                }
+            }
+            if (onNotNow != null && !isPremium) {
+                FrizzyOutlinedButton(onClick = onNotNow, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                    Text(stringResource(R.string.premium_not_now))
                 }
             }
         }

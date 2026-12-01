@@ -30,6 +30,7 @@ import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.StorageLocation
 import com.shelfie.app.presentation.common.labelRes
 import com.shelfie.app.presentation.common.shelfieFilterChipColors
+import com.shelfie.app.presentation.designsystem.FrizzyTabs
 import com.shelfie.app.presentation.theme.extendedColors
 
 /** Glass pill search field; it takes focus when it appears, and × clears and closes it. */
@@ -77,26 +78,20 @@ fun LocationChips(
     onSelect: (StorageLocation?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        FilterChip(
-            selected = selected == null,
-            onClick = { onSelect(null) },
-            label = { Text(stringResource(R.string.dashboard_location_all, counts.values.sum())) },
-            shape = CircleShape,
-            colors = shelfieFilterChipColors(),
-        )
-        StorageLocation.entries.forEach { place ->
-            FilterChip(
-                selected = selected == place,
-                // Tapping the selected place again goes back to everything.
-                onClick = { onSelect(if (selected == place) null else place) },
-                label = { Text("${stringResource(place.labelRes)} ${counts[place] ?: 0}") },
-                shape = CircleShape,
-                colors = shelfieFilterChipColors(),
-            )
+    // Empty places ("Freezer 0") are noise: shown only while selected, so a filter can't vanish.
+    val places = listOf<StorageLocation?>(null) +
+        StorageLocation.entries.filter { (counts[it] ?: 0) > 0 || it == selected }
+    val labels = places.map { place ->
+        if (place == null) {
+            stringResource(R.string.dashboard_location_all, counts.values.sum())
+        } else {
+            "${stringResource(place.labelRes)} ${counts[place] ?: 0}"
         }
     }
+    FrizzyTabs(
+        labels = labels,
+        selectedIndex = places.indexOf(selected).coerceAtLeast(0),
+        onSelect = { onSelect(places[it]) },
+        modifier = modifier,
+    )
 }

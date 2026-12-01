@@ -17,10 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +30,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -71,14 +68,17 @@ import com.shelfie.app.presentation.common.formatQuantity
 import com.shelfie.app.presentation.common.labelRes
 import com.shelfie.app.presentation.common.parseQuantity
 import com.shelfie.app.presentation.common.shelfieFilterChipColors
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.theme.extendedColors
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -224,7 +224,7 @@ fun EditItemSheet(
                             if (!locationTouched) location = option.defaultLocation
                             reestimate()
                         },
-                        label = { Text("${option.emoji} ${stringResource(option.labelRes)}") },
+                        label = { Text(stringResource(option.labelRes)) },
                         shape = CircleShape,
                         colors = shelfieFilterChipColors(),
                     )
@@ -241,7 +241,7 @@ fun EditItemSheet(
                             locationTouched = true
                             reestimate()
                         },
-                        label = { Text("${option.emoji} ${stringResource(option.labelRes)}") },
+                        label = { Text(stringResource(option.labelRes)) },
                         shape = CircleShape,
                         colors = shelfieFilterChipColors(),
                     )
@@ -266,11 +266,11 @@ fun EditItemSheet(
                     .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = ::closeSheet, modifier = Modifier.height(52.dp)) {
+                FrizzyTextButton(onClick = ::closeSheet, modifier = Modifier.height(52.dp)) {
                     Text(stringResource(R.string.action_cancel))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(
+                FrizzyButton(
                     enabled = isValid,
                     modifier = Modifier.weight(1f).height(52.dp),
                     onClick = {
@@ -304,13 +304,13 @@ private fun ChipRow(content: @Composable () -> Unit) {
 @Composable
 private fun SectionLabel(textRes: Int) {
     Text(
-        text = stringResource(textRes).uppercase(),
+        text = stringResource(textRes),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
-private val FieldShape = RoundedCornerShape(16.dp)
+private val FieldShape = FrizzyShapes.L
 
 /** The item as the pantry will show it, updated as the form changes. */
 @Composable
@@ -320,7 +320,7 @@ private fun ItemPreview(name: String, category: Category, location: StorageLocat
     val expiry = previewItem.expiryDate
     val status = FreshnessStatus.from(expiry, today)
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = FrizzyShapes.L,
         color = extended.hero,
         contentColor = extended.onHero,
         border = BorderStroke(1.dp, extended.heroBorder),
@@ -342,7 +342,7 @@ private fun ItemPreview(name: String, category: Category, location: StorageLocat
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = daysLeftText(ChronoUnit.DAYS.between(today, expiry)) + " · " + location.emoji + " " + stringResource(location.labelRes),
+                    text = daysLeftText(ChronoUnit.DAYS.between(today, expiry)) + ", " + stringResource(location.labelRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = extended.onHeroVariant,
                     maxLines = 1,
@@ -463,7 +463,7 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
         DatePickerDialog(
             onDismissRequest = { showCalendar = false },
             confirmButton = {
-                TextButton(
+                FrizzyTextButton(
                     onClick = {
                         pickerState.selectedDateMillis?.let { millis ->
                             onExpiryChange(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
@@ -473,7 +473,7 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
                 ) { Text(stringResource(android.R.string.ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) }
+                FrizzyTextButton(onClick = { showCalendar = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         ) {
             DatePicker(state = pickerState)

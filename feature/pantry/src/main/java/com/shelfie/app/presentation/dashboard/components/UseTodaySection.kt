@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +34,7 @@ import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.daysLeftText
 import com.shelfie.app.presentation.common.displayEmoji
 import com.shelfie.app.presentation.dashboard.DashboardItem
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
 import com.shelfie.app.presentation.theme.freshnessPalette
 
 /**
@@ -89,7 +89,7 @@ private fun UseTodayCard(
     val fresh = MaterialTheme.freshnessPalette.fresh
     val name = entry.item.name
 
-    ShelfieCard(onClick = onOpen, shape = RoundedCornerShape(26.dp), modifier = Modifier.width(152.dp)) {
+    ShelfieCard(onClick = onOpen, shape = FrizzyShapes.L, modifier = Modifier.width(152.dp)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -149,7 +149,7 @@ private fun QuickAction(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = FrizzyShapes.L,
         color = container,
         contentColor = content,
     ) {

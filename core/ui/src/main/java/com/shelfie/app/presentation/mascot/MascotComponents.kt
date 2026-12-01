@@ -16,9 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +29,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyOutlinedButton
 
 /**
  * Speech bubble with a small tail on the left, pointing back at Frizzy.
@@ -135,13 +135,13 @@ fun MascotMessage(
         )
         if (primaryAction != null) {
             Spacer(modifier = Modifier.height(32.dp))
-            Button(onClick = primaryAction.second, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            FrizzyButton(onClick = primaryAction.second, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                 Text(primaryAction.first)
             }
         }
         if (secondaryAction != null) {
             Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(onClick = secondaryAction.second, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            FrizzyOutlinedButton(onClick = secondaryAction.second, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                 Text(secondaryAction.first)
             }
         }

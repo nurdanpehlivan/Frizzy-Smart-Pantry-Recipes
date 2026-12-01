@@ -26,10 +26,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,6 +43,8 @@ import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.FreshnessStatus
 import com.shelfie.app.presentation.common.FreshnessRing
 import com.shelfie.app.presentation.common.MemberAvatar
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.theme.ShelfieTheme
@@ -103,7 +103,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
     ) {
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
             if (!isLast) {
-                TextButton(onClick = onFinished) { Text(stringResource(R.string.onboarding_skip)) }
+                FrizzyTextButton(onClick = onFinished) { Text(stringResource(R.string.onboarding_skip)) }
             } else {
                 Spacer(modifier = Modifier.height(48.dp))
             }
@@ -147,7 +147,7 @@ fun OnboardingScreen(onFinished: () -> Unit) {
 
         PageDots(count = pages.size, current = pagerState.currentPage, modifier = Modifier.align(Alignment.CenterHorizontally))
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
+        FrizzyButton(
             onClick = {
                 if (isLast) finish() else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
             },

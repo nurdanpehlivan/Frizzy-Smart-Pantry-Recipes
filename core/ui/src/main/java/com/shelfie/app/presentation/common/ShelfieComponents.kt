@@ -2,95 +2,106 @@ package com.shelfie.app.presentation.common
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SelectableChipColors
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
 import com.shelfie.app.presentation.theme.extendedColors
 
 /*
- * Shelfie's small component kit. Cards are frosted glass: a faint vertical sheen and a 1px
- * hairline over the slate, no drop shadow. Glow is reserved for primary elements (the scan
- * button, the active tab) so the eye always lands on the next action.
+ * Shelfie's small component kit, built on Compose foundation rather than Material's cards, top
+ * bars and buttons (DESIGN.md). Surfaces are flat: white with a 1dp rule, no shadows, no glow.
  */
 
+/** A flat surface: [color] fill, optional [border], clickable when [onClick] is set. */
+@Composable
+private fun FlatSurface(
+    modifier: Modifier,
+    shape: Shape,
+    color: Color,
+    contentColor: Color,
+    border: BorderStroke?,
+    onClick: (() -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(color)
+            .then(if (border != null) Modifier.border(border, shape) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides contentColor) { content() }
+    }
+}
+
 /**
- * The standard content card. By default it is glass; pass a [containerColor] for a solid,
- * tinted card (e.g. the recipe banner), or [Color.Unspecified] to keep the glass.
- */
-/**
- * The one highlighted block a screen may have (recipe header, statistics headline, Premium):
- * a soft leaf tint with a hairline border, in the same family as the pantry's rescue banner.
+ * The one highlighted block a screen may have (pantry summary, statistics headline, Premium):
+ * a soft green fill, no border.
  */
 @Composable
 fun HighlightCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(28.dp),
+    shape: Shape = FrizzyShapes.L,
     content: @Composable () -> Unit,
 ) {
     val extended = MaterialTheme.extendedColors
-    val border = BorderStroke(1.dp, extended.heroBorder)
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            modifier = modifier,
-            shape = shape,
-            color = extended.hero,
-            contentColor = extended.onHero,
-            border = border,
-            content = content,
-        )
-    } else {
-        Surface(
-            modifier = modifier,
-            shape = shape,
-            color = extended.hero,
-            contentColor = extended.onHero,
-            border = border,
-            content = content,
-        )
-    }
+    FlatSurface(
+        modifier = modifier,
+        shape = shape,
+        color = extended.hero,
+        contentColor = extended.onHero,
+        border = null,
+        onClick = onClick,
+    ) { content() }
 }
 
+/**
+ * The standard content card: white with a hairline. Pass a [containerColor] for a tinted card,
+ * or leave [Color.Unspecified] for the plain one.
+ */
 @Composable
 fun ShelfieCard(
     modifier: Modifier = Modifier,
@@ -100,46 +111,24 @@ fun ShelfieCard(
     border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.extendedColors.glassBorder),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val extended = MaterialTheme.extendedColors
-    val isGlass = containerColor == Color.Unspecified
-    val cardModifier = if (isGlass) {
-        modifier.background(Brush.verticalGradient(listOf(extended.glassTop, extended.glassBottom)), shape)
-    } else {
-        modifier
-    }
-    val colors = CardDefaults.cardColors(
-        containerColor = if (isGlass) Color.Transparent else containerColor,
+    val plain = containerColor == Color.Unspecified
+    FlatSurface(
+        modifier = modifier,
+        shape = shape,
+        color = if (plain) MaterialTheme.extendedColors.glassTop else containerColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        border = if (plain) border else null,
+        onClick = onClick,
+        content = content,
     )
-    val elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    if (onClick != null) {
-        Card(
-            onClick = onClick,
-            modifier = cardModifier,
-            shape = shape,
-            colors = colors,
-            elevation = elevation,
-            border = border,
-            content = content,
-        )
-    } else {
-        Card(
-            modifier = cardModifier,
-            shape = shape,
-            colors = colors,
-            elevation = elevation,
-            border = border,
-            content = content,
-        )
-    }
 }
 
 /**
- * A soft coloured halo behind a primary element. Coloured shadows need API 28; older phones
- * get a neutral shadow, which still lifts the element.
+ * Kept for callers from the earlier design; it draws nothing now, as the design uses no
+ * coloured shadows (DESIGN.md).
  */
-fun Modifier.glow(color: Color, shape: Shape, radius: Dp = 18.dp): Modifier =
-    shadow(elevation = radius, shape = shape, ambientColor = color, spotColor = color)
+@Suppress("UNUSED_PARAMETER")
+fun Modifier.glow(color: Color, shape: Shape, radius: Dp = 18.dp): Modifier = this
 
 /**
  * Screen title of the main tabs: a bold, large heading with an optional muted subtitle and
@@ -159,20 +148,20 @@ fun ScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Text(text = title, style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         actions()
     }
 }
 
-/** Round glass icon button for header actions such as settings. */
+/** Square soft icon button for header actions such as search, notifications and back. */
 @Composable
 fun GlassIconButton(
     painter: Painter,
@@ -180,20 +169,20 @@ fun GlassIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val extended = MaterialTheme.extendedColors
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, extended.glassBorder),
+    Box(
         modifier = modifier
             .size(44.dp)
-            .background(Brush.verticalGradient(listOf(extended.glassTop, extended.glassBottom)), CircleShape),
+            .clip(FrizzyShapes.M)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(painter = painter, contentDescription = contentDescription, modifier = Modifier.size(22.dp))
-        }
+        Icon(
+            painter = painter,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 
@@ -207,12 +196,12 @@ fun SectionHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 12.dp, bottom = 2.dp),
+            .padding(top = 16.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f),
         )
         trailing()
@@ -256,7 +245,7 @@ fun BottomActionBar(content: @Composable RowScope.() -> Unit) {
     }
 }
 
-/** Small rounded label: counts, cooking time, "cooked" badges. */
+/** Small label for counts, cooking time and "cooked" marks. Rounded, never a pill. */
 @Composable
 fun Pill(
     text: String,
@@ -264,45 +253,57 @@ fun Pill(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    Surface(modifier = modifier, shape = CircleShape, color = containerColor, contentColor = contentColor) {
+    Box(modifier = modifier.background(containerColor, FrizzyShapes.S)) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
+            color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
 }
 
-/** Top bar of pushed screens (recipe, scanner, settings): a back arrow and a compact title. */
+/**
+ * Top bar of pushed screens (recipe, scanner, settings): a soft square back button and a
+ * compact title, drawn below the status bar. [scrollBehavior] is accepted for the callers
+ * written for Material's top bar; the bar stays flat and doesn't change colour on scroll.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShelfieTopBar(
     title: String,
     onNavigateUp: (() -> Unit)?,
     navigationContentDescription: String = stringResource(R.string.action_navigate_up),
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    @Suppress("UNUSED_PARAMETER") scrollBehavior: TopAppBarScrollBehavior? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    TopAppBar(
-        title = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        navigationIcon = {
-            if (onNavigateUp != null) {
-                IconButton(onClick = onNavigateUp) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = navigationContentDescription,
-                    )
-                }
-            }
-        },
-        actions = actions,
-        scrollBehavior = scrollBehavior,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .height(64.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onNavigateUp != null) {
+            GlassIconButton(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = navigationContentDescription,
+                onClick = onNavigateUp,
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }
 }

@@ -19,8 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,7 +30,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -52,7 +50,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,8 +68,7 @@ import com.shelfie.app.domain.model.FreshnessThresholds
 import com.shelfie.app.domain.model.MeasurementUnit
 import com.shelfie.app.domain.model.PantryItem
 import com.shelfie.app.presentation.common.GlassIconButton
-import com.shelfie.app.presentation.common.Pill
-import com.shelfie.app.presentation.common.ScreenHeader
+import com.shelfie.app.presentation.common.displayEmoji
 import com.shelfie.app.presentation.common.rangeText
 import com.shelfie.app.presentation.common.titleRes
 import com.shelfie.app.presentation.dashboard.components.AddItemSheet
@@ -77,18 +76,22 @@ import com.shelfie.app.presentation.dashboard.components.FrizzyHeroCard
 import com.shelfie.app.presentation.dashboard.components.ItemEditSheet
 import com.shelfie.app.presentation.dashboard.components.LocationChips
 import com.shelfie.app.presentation.dashboard.components.PantrySearchField
-import com.shelfie.app.presentation.dashboard.components.QuickAddButton
 import com.shelfie.app.presentation.dashboard.components.SwipeablePantryItemCard
-import com.shelfie.app.presentation.dashboard.components.UseTodaySection
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.SwipeHint
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.mascot.MascotMessage
+import com.shelfie.app.presentation.mascot.SproutMark
 import com.shelfie.app.presentation.theme.ShelfieTheme
 import com.shelfie.app.presentation.theme.freshnessPalette
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
 
 /**
  * @param savedItemsCount number of items the scanner just saved, shown once as a snackbar;
@@ -101,6 +104,7 @@ fun DashboardRoute(
     onNavigateToSettings: () -> Unit,
     onNavigateToNotifications: () -> Unit = {},
     onNavigateToStatistics: () -> Unit = {},
+    onOpenPremium: () -> Unit = {},
     savedItemsCount: Int? = null,
     onSavedItemsMessageShown: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
@@ -114,8 +118,8 @@ fun DashboardRoute(
     val currentOnNavigateToSettings by rememberUpdatedState(onNavigateToSettings)
     val currentOnNavigateToNotifications by rememberUpdatedState(onNavigateToNotifications)
     val currentOnNavigateToStatistics by rememberUpdatedState(onNavigateToStatistics)
-    val unseenActivity by viewModel.unseenActivity.collectAsStateWithLifecycle()
     val wasteFreeStreak by viewModel.wasteFreeStreak.collectAsStateWithLifecycle()
+    val sproutStage by viewModel.sproutStage.collectAsStateWithLifecycle()
 
     // The household may have changed things while the app was away.
     LifecycleResumeEffect(viewModel) {
@@ -215,8 +219,9 @@ fun DashboardRoute(
         state = state,
         snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent,
-        unseenActivity = unseenActivity,
         wasteFreeStreak = wasteFreeStreak,
+        sproutStage = sproutStage,
+        onOpenPremium = onOpenPremium,
     )
 
     editItem?.let { item ->
@@ -235,25 +240,23 @@ fun DashboardScreen(
     onIntent: (DashboardIntent) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    /** News from the household since the user last looked: a badge on the family button. */
-    unseenActivity: Int = 0,
     /** Days without throwing food away; `null` hides the flame badge, see [StreakBadge]. */
     wasteFreeStreak: Int? = null,
+    /** Frizzy's sprout (1–4), grown by the streak; 0 draws none. */
+    sproutStage: Int = 0,
+    onOpenPremium: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
+    // The first row shows its swipe actions by itself, until the user has swiped once.
+    val context = LocalContext.current
+    val showSwipeHint = remember { SwipeHint.shouldShow(context, SWIPE_HINT_KEY) }
+    val hintedId = if (showSwipeHint) (state.critical + state.warning + state.fresh).firstOrNull()?.item?.id else null
     // Open while there is a query, so coming back to the tab keeps the search visible.
     var isSearching by rememberSaveable { mutableStateOf(state.query.isNotEmpty()) }
 
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            // The empty state has its own big buttons for the same actions.
-            // Scanning is the raised button in the middle of the dock; manual entry stays here.
-            if (!state.isEmpty) {
-                QuickAddButton(onClick = { onIntent(DashboardIntent.OpenAddItem) })
-            }
-        },
     ) { innerPadding ->
         when {
             state.isLoading -> Box(
@@ -273,9 +276,9 @@ fun DashboardScreen(
                     primaryAction = stringResource(R.string.dashboard_action_scan) to { onIntent(DashboardIntent.ScanNewPhoto) },
                     secondaryAction = stringResource(R.string.add_item_title) to { onIntent(DashboardIntent.OpenAddItem) },
                 )
-                // A new member's pantry starts empty; family and settings must still be reachable.
+                // The streak stays reachable from an empty pantry too; family and settings are tabs.
                 Row(modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 20.dp)) {
-                    HeaderActions(unseenActivity = unseenActivity, wasteFreeStreak = wasteFreeStreak, onIntent = onIntent)
+                    PantryActions(wasteFreeStreak = wasteFreeStreak, sproutStage = sproutStage, onSearch = null, onIntent = onIntent)
                 }
             }
 
@@ -285,22 +288,15 @@ fun DashboardScreen(
                     .fillMaxSize()
                     .padding(innerPadding),
                 // Bottom padding keeps the last card clear of the scan actions.
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 168.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, top = 4.dp, bottom = 168.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 item(key = "header") {
-                    ScreenHeader(
-                        title = stringResource(R.string.dashboard_title),
-                        subtitle = stringResource(R.string.dashboard_subtitle),
-                        actions = {
-                            GlassIconButton(
-                                painter = painterResource(R.drawable.ic_search),
-                                contentDescription = stringResource(R.string.dashboard_search),
-                                onClick = { isSearching = true },
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            HeaderActions(unseenActivity = unseenActivity, wasteFreeStreak = wasteFreeStreak, onIntent = onIntent)
-                        },
+                    PantryHeader(
+                        wasteFreeStreak = wasteFreeStreak,
+                        sproutStage = sproutStage,
+                        onSearch = { isSearching = true },
+                        onIntent = onIntent,
                     )
                 }
                 if (isSearching) {
@@ -324,6 +320,9 @@ fun DashboardScreen(
                         onFilterSelected = { onIntent(DashboardIntent.SelectFilter(it)) },
                         showRescueRecipe = state.hasRescuableItems,
                         onRescueRecipe = { onIntent(DashboardIntent.OpenRescueRecipe) },
+                        rescueEmojis = state.critical.filter { it.daysLeft >= 0 }.map { it.item.displayEmoji }.distinct(),
+                        onOpenPremium = onOpenPremium,
+                        sprout = sproutStage,
                     )
                 }
                 item(key = "locations") {
@@ -350,38 +349,7 @@ fun DashboardScreen(
                     }
                     return@LazyColumn
                 }
-                // Critical items get the big "use today" cards instead of a list group.
-                if (FreshnessStatus.CRITICAL in state.visibleGroups && state.critical.isNotEmpty()) {
-                    item(key = "useToday") {
-                        UseTodaySection(
-                            items = state.critical,
-                            onEaten = { onIntent(DashboardIntent.MarkConsumed(it.item.id)) },
-                            onCook = { onIntent(DashboardIntent.OpenRescueRecipe) },
-                            onOpen = { onIntent(DashboardIntent.OpenItem(it.item.id)) },
-                        )
-                    }
-                    val expiredCount = state.expiredItems.size
-                    if (expiredCount > 0) {
-                        item(key = "discardExpired") {
-                            DiscardExpiredButton(
-                                count = expiredCount,
-                                onConfirm = { onIntent(DashboardIntent.DiscardExpired) },
-                            )
-                        }
-                    }
-                }
-
-                item(key = "swipeHint") {
-                    Text(
-                        text = stringResource(R.string.dashboard_swipe_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                    )
-                }
-
-                state.visibleGroups.filter { it != FreshnessStatus.CRITICAL }.forEach { status ->
+                state.visibleGroups.forEach { status ->
                     val items = state.itemsFor(status)
                     stickyHeader(key = "header_$status") {
                         GroupHeader(status = status, count = items.size, thresholds = state.thresholds)
@@ -402,8 +370,20 @@ fun DashboardScreen(
                             onConsumed = { onIntent(DashboardIntent.MarkConsumed(entry.item.id)) },
                             onWasted = { onIntent(DashboardIntent.MarkWasted(entry.item.id)) },
                             onClick = { onIntent(DashboardIntent.OpenItem(entry.item.id)) },
+                            hint = entry.item.id == hintedId,
+                            onHintShown = { SwipeHint.markShown(context, SWIPE_HINT_KEY) },
+                            onSwiped = { SwipeHint.markLearned(context, SWIPE_HINT_KEY) },
                             modifier = Modifier.animateItem(),
                         )
+                    }
+                    val expiredCount = state.expiredItems.size
+                    if (status == FreshnessStatus.CRITICAL && expiredCount > 0) {
+                        item(key = "discardExpired") {
+                            DiscardExpiredButton(
+                                count = expiredCount,
+                                onConfirm = { onIntent(DashboardIntent.DiscardExpired) },
+                            )
+                        }
                     }
                 }
             }
@@ -416,7 +396,7 @@ fun DashboardScreen(
 private fun DiscardExpiredButton(count: Int, onConfirm: () -> Unit) {
     var showConfirm by rememberSaveable { mutableStateOf(false) }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        TextButton(onClick = { showConfirm = true }) {
+        FrizzyTextButton(onClick = { showConfirm = true }) {
             Text(
                 text = "🗑  " + stringResource(R.string.dashboard_discard_expired, count),
                 color = MaterialTheme.colorScheme.error,
@@ -429,7 +409,7 @@ private fun DiscardExpiredButton(count: Int, onConfirm: () -> Unit) {
             title = { Text(stringResource(R.string.dashboard_discard_expired_title)) },
             text = { Text(stringResource(R.string.dashboard_discard_expired_message, count)) },
             confirmButton = {
-                TextButton(onClick = {
+                FrizzyTextButton(onClick = {
                     showConfirm = false
                     onConfirm()
                 }) {
@@ -440,7 +420,7 @@ private fun DiscardExpiredButton(count: Int, onConfirm: () -> Unit) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showConfirm = false }) {
+                FrizzyTextButton(onClick = { showConfirm = false }) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },
@@ -476,7 +456,11 @@ private fun GroupHeader(status: FreshnessStatus, count: Int, thresholds: Freshne
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        Pill(text = count.toString(), containerColor = colors.container, contentColor = colors.onContainer)
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -520,48 +504,80 @@ private fun DashboardEmptyPreview() {
 }
 
 /**
- * The waste-free streak, notifications (with a badge for news from the household) and settings,
- * top right of the pantry.
+ * Top of the pantry: a short line about the household's kitchen and the actions on the right
+ * (search, add by hand or barcode, the streak), then the title on its own line so it never gets
+ * cut short in longer languages. Notifications and settings live on the family tab.
  */
 @Composable
-private fun HeaderActions(unseenActivity: Int, wasteFreeStreak: Int?, onIntent: (DashboardIntent) -> Unit) {
-    // Shown from the pantry's first day, also at 0: it is the way into the statistics.
-    if (wasteFreeStreak != null) {
-        StreakBadge(days = wasteFreeStreak, onClick = { onIntent(DashboardIntent.OpenStatistics) })
-        Spacer(modifier = Modifier.width(8.dp))
-    }
-    BadgedBox(
-        badge = {
-            if (unseenActivity > 0) Badge { Text(if (unseenActivity > MAX_BADGE) "$MAX_BADGE+" else "$unseenActivity") }
-        },
-    ) {
-        GlassIconButton(
-            painter = painterResource(R.drawable.ic_notifications),
-            contentDescription = stringResource(R.string.notifications_title),
-            onClick = { onIntent(DashboardIntent.OpenNotifications) },
+private fun PantryHeader(
+    wasteFreeStreak: Int?,
+    sproutStage: Int,
+    onSearch: () -> Unit,
+    onIntent: (DashboardIntent) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
+        // Actions on their own line, the large title under them: nothing has to be cut short.
+        // The summary card below says what the pantry holds, so no subtitle here.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Spacer(modifier = Modifier.weight(1f))
+            PantryActions(wasteFreeStreak = wasteFreeStreak, sproutStage = sproutStage, onSearch = onSearch, onIntent = onIntent)
+        }
+        Text(
+            text = stringResource(R.string.dashboard_title),
+            style = MaterialTheme.typography.headlineLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp),
         )
     }
-    Spacer(modifier = Modifier.width(8.dp))
-    GlassIconButton(
-        painter = painterResource(R.drawable.ic_settings),
-        contentDescription = stringResource(R.string.settings_title),
-        onClick = { onIntent(DashboardIntent.OpenSettings) },
-    )
 }
 
-private const val MAX_BADGE = 9
+/** Search (when [onSearch] is set), add by hand or barcode, and the streak badge. */
+@Composable
+private fun PantryActions(
+    wasteFreeStreak: Int?,
+    sproutStage: Int,
+    onSearch: (() -> Unit)?,
+    onIntent: (DashboardIntent) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (onSearch != null) {
+            GlassIconButton(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = stringResource(R.string.dashboard_search),
+                onClick = onSearch,
+            )
+            val addDescription = stringResource(R.string.dashboard_add_description)
+            FrizzyButton(
+                onClick = { onIntent(DashboardIntent.OpenAddItem) },
+                contentPadding = PaddingValues(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                modifier = Modifier
+                    .height(44.dp)
+                    .semantics { contentDescription = addDescription },
+            ) {
+                Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.dashboard_add_short))
+            }
+        }
+        // Shown from the pantry's first day, also at 0: it is the way into the statistics.
+        if (wasteFreeStreak != null) {
+            StreakBadge(days = wasteFreeStreak, sproutStage = sproutStage, onClick = { onIntent(DashboardIntent.OpenStatistics) })
+        }
+    }
+}
 
 /**
- * Flame and the number of days in a row without throwing food away; opens the statistics.
- * On day 0 (right after something was thrown away) it turns a quiet grey instead of carrot,
- * so the header never scolds but the statistics stay one tap away.
+ * Frizzy's sprout and the number of days in a row without throwing food away; opens the
+ * statistics. On day 0 (right after something was thrown away) it turns a quiet grey, so the
+ * header never scolds but the statistics stay one tap away.
  */
 @Composable
-private fun StreakBadge(days: Int, onClick: () -> Unit) {
+private fun StreakBadge(days: Int, sproutStage: Int, onClick: () -> Unit) {
     val description = pluralStringResource(R.plurals.streak_badge_description, days, days)
     Surface(
         onClick = onClick,
-        shape = CircleShape,
+        shape = FrizzyShapes.M,
         color = if (days > 0) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
         contentColor = if (days > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
@@ -576,13 +592,10 @@ private fun StreakBadge(days: Int, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.padding(start = 10.dp, end = 14.dp),
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_streak),
-                contentDescription = null,
-                tint = if (days > 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
+            SproutMark(stage = sproutStage.coerceAtLeast(1), size = 24.dp, reached = days > 0)
             Text(text = days.toString(), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
+
+private const val SWIPE_HINT_KEY = "pantry"

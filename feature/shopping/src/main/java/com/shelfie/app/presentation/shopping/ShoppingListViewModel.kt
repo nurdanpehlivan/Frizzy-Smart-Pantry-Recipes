@@ -97,7 +97,17 @@ class ShoppingListViewModel @Inject constructor(
     }
 
     fun delete(item: ShoppingItem) {
-        viewModelScope.launch { shoppingListRepository.delete(item.id) }
+        viewModelScope.launch {
+            shoppingListRepository.delete(item.id)
+            _effects.send(ShoppingEffect.Deleted(item))
+        }
+    }
+
+    /** Puts a deleted item back (the "Undo" of the delete snackbar). */
+    fun restore(item: ShoppingItem) {
+        viewModelScope.launch {
+            shoppingListRepository.addItems(listOf(item.name to item.amount), fromRecipe = item.fromRecipe)
+        }
     }
 
     fun clearBought() {
@@ -132,4 +142,7 @@ sealed interface ShoppingEffect {
     data class Bought(val item: ShoppingItem) : ShoppingEffect
 
     data class StockedUp(val count: Int) : ShoppingEffect
+
+    /** Swiped away; the UI offers to undo. */
+    data class Deleted(val item: ShoppingItem) : ShoppingEffect
 }

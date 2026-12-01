@@ -5,10 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,23 +16,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,16 +34,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -64,15 +51,22 @@ import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.Household
 import com.shelfie.app.domain.model.HouseholdMember
 import com.shelfie.app.domain.model.HouseholdRole
-import com.shelfie.app.presentation.common.HighlightCard
 import com.shelfie.app.presentation.common.LocalAppInfo
 import com.shelfie.app.presentation.common.MemberAvatar
-import com.shelfie.app.presentation.common.Pill
 import com.shelfie.app.presentation.common.PremiumNudge
 import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.displayName
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyLinkButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.FrizzyTonalButton
+import com.shelfie.app.presentation.designsystem.ListRow
+import com.shelfie.app.presentation.designsystem.SectionTitle
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
+import com.shelfie.app.presentation.mascot.SproutMark
 import com.shelfie.app.presentation.theme.extendedColors
 
 /*
@@ -93,40 +87,40 @@ internal fun HouseholdHero(
     onInvite: (() -> Unit)? = null,
     onOpenStatistics: () -> Unit = {},
 ) {
-    val extended = MaterialTheme.extendedColors
     val household = state.household
-    HighlightCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp)) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    // Plain on the page, no tinted card: the pantry and the statistics keep the mint.
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             when {
                 household != null && household.role != HouseholdRole.NONE -> {
-                    Text(
-                        text = stringResource(R.string.household_members_count, household.members.size, household.maxMembers) +
-                            " · " + stringResource(
-                                if (household.role == HouseholdRole.OWNER) R.string.household_role_owner else R.string.household_role_member,
-                            ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = extended.onHeroVariant,
-                    )
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        household.members.forEach { member ->
-                            MemberSeat(
-                                email = member.email,
-                                isMe = member.email.equals(myEmail, ignoreCase = true),
-                                isOwner = member.isOwner,
+                    // Faces once, small and overlapping; the list below has each person in full.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AvatarStack(emails = household.members.map { it.email })
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.household_members_count, household.members.size, household.maxMembers),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (household.role == HouseholdRole.OWNER) R.string.household_role_owner else R.string.household_role_member,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (onInvite != null && household.role == HouseholdRole.OWNER && household.members.size < household.maxMembers) {
-                            InviteSeat(onClick = onInvite)
+                            FrizzyButton(onClick = onInvite) { Text(stringResource(R.string.household_invite_title)) }
                         }
                     }
                     if (state.justJoined && household.role == HouseholdRole.MEMBER) {
-                        Text(stringResource(R.string.household_joined), style = MaterialTheme.typography.bodyMedium, color = extended.onHeroVariant)
+                        Text(stringResource(R.string.household_joined), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (impact != null) {
-                        TogetherCard(impact = impact, onClick = onOpenStatistics)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                        TogetherRow(impact = impact, onClick = onOpenStatistics)
                     }
                 }
                 else -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -138,7 +132,7 @@ internal fun HouseholdHero(
                         Text(
                             text = stringResource(R.string.household_hint),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = extended.onHeroVariant,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Spacer(Modifier.width(12.dp))
@@ -149,129 +143,40 @@ internal fun HouseholdHero(
     }
 }
 
-private val SeatWidth = 76.dp
-
-/** One member: a big avatar with a white ring, the name (or "You") and the owner's crown. */
+/** Everyone's initial, overlapping like a stack of cards; decorative, the list names them. */
 @Composable
-private fun MemberSeat(email: String, isMe: Boolean, isOwner: Boolean) {
-    val extended = MaterialTheme.extendedColors
-    Column(
-        modifier = Modifier.width(SeatWidth),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        MemberAvatar(
-            email = email,
-            size = 60.dp,
-            modifier = Modifier.border(3.dp, MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape),
-        )
-        Text(
-            text = if (isMe) stringResource(R.string.household_you) else displayName(email),
-            style = MaterialTheme.typography.titleSmall,
-            color = extended.onHero,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = stringResource(if (isOwner) R.string.household_role_owner else R.string.household_role_member),
-            style = MaterialTheme.typography.labelSmall,
-            color = extended.onHeroVariant,
-            maxLines = 1,
-        )
-    }
-}
-
-/** The free seat: a dashed circle with a plus, taking the owner to the invite code. */
-@Composable
-private fun InviteSeat(onClick: () -> Unit) {
-    val extended = MaterialTheme.extendedColors
-    val dash = extended.onHeroVariant
-    Column(
-        modifier = Modifier
-            .width(SeatWidth)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick, role = Role.Button),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .drawBehind {
-                    val stroke = 2.dp.toPx()
-                    drawCircle(
-                        color = dash,
-                        radius = (size.minDimension - stroke) / 2,
-                        style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))),
-                    )
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_add),
-                contentDescription = null,
-                tint = extended.onHero,
-                modifier = Modifier.size(26.dp),
-            )
+private fun AvatarStack(emails: List<String>) {
+    val ring = MaterialTheme.colorScheme.surface
+    Row(modifier = Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
+        emails.take(MAX_STACKED).forEach { email ->
+            MemberAvatar(email = email, size = 36.dp, modifier = Modifier.border(2.dp, ring, CircleShape))
         }
-        Text(
-            text = stringResource(R.string.household_invite_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = extended.onHero,
-            maxLines = 1,
-        )
-        Text(text = " ", style = MaterialTheme.typography.labelSmall)
     }
 }
+
+private const val MAX_STACKED = 4
 
 /** "12 days without waste, together" and the month in numbers; opens the statistics. */
 @Composable
-private fun TogetherCard(impact: HouseholdImpact, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        color = scheme.surfaceContainerLowest,
-        contentColor = scheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .background(scheme.tertiaryContainer, RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_streak),
-                    contentDescription = null,
-                    tint = scheme.tertiary,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(
-                    text = if (impact.streakDays > 0) {
-                        pluralStringResource(R.plurals.household_streak_title, impact.streakDays, impact.streakDays)
-                    } else {
-                        stringResource(R.string.household_streak_zero)
-                    },
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    text = stringResource(R.string.household_month_summary, impact.monthEaten, impact.monthWasted),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                )
-            }
+private fun TogetherRow(impact: HouseholdImpact, onClick: () -> Unit) {
+    ListRow(
+        title = if (impact.streakDays > 0) {
+            pluralStringResource(R.plurals.household_streak_title, impact.streakDays, impact.streakDays)
+        } else {
+            stringResource(R.string.household_streak_zero)
+        },
+        subtitle = stringResource(R.string.household_month_summary, impact.monthEaten, impact.monthWasted),
+        leading = { SproutMark(stage = impact.sproutStage, size = 36.dp, reached = impact.streakDays > 0) },
+        trailing = {
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = scheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
-        }
-    }
+        },
+        onClick = onClick,
+    )
 }
 
 /** Members with their roles; the owner can remove others, a member can leave. */
@@ -297,12 +202,13 @@ internal fun MembersCard(
             )
         }
         if (household.role == HouseholdRole.MEMBER) {
-            OutlinedButton(
+            // Rare and asks first: a quiet text action, not a big outlined button.
+            // Only opens the confirmation, so a background refresh doesn't grey it out.
+            FrizzyLinkButton(
+                text = stringResource(R.string.household_leave),
                 onClick = { confirmLeave = true },
-                enabled = !isWorking,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            ) { Text(stringResource(R.string.household_leave), color = MaterialTheme.colorScheme.error) }
+                color = MaterialTheme.colorScheme.error,
+            )
         }
     }
 
@@ -312,11 +218,11 @@ internal fun MembersCard(
             title = { Text(stringResource(R.string.household_leave_title)) },
             text = { Text(stringResource(R.string.household_leave_message)) },
             confirmButton = {
-                TextButton(onClick = { confirmLeave = false; onLeave() }) {
+                FrizzyTextButton(onClick = { confirmLeave = false; onLeave() }) {
                     Text(stringResource(R.string.household_leave), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FrizzyTextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     confirmRemove?.let { email ->
@@ -325,11 +231,11 @@ internal fun MembersCard(
             title = { Text(stringResource(R.string.household_remove, displayName(email))) },
             text = { Text(stringResource(R.string.household_remove_message)) },
             confirmButton = {
-                TextButton(onClick = { confirmRemove = null; onRemove(email) }) {
+                FrizzyTextButton(onClick = { confirmRemove = null; onRemove(email) }) {
                     Text(stringResource(R.string.household_remove_confirm), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FrizzyTextButton(onClick = { confirmRemove = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -341,13 +247,14 @@ private fun MemberRow(member: HouseholdMember, isMe: Boolean, canRemove: Boolean
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = displayName(member.email) + if (member.isOwner) " 👑" else "",
+                text = displayName(member.email),
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            // The owner is named in words, not with a crown.
             Text(
-                text = member.email,
+                text = if (member.isOwner) stringResource(R.string.household_role_owner) + ", " + member.email else member.email,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -355,10 +262,11 @@ private fun MemberRow(member: HouseholdMember, isMe: Boolean, canRemove: Boolean
             )
         }
         if (isMe) {
-            Pill(
+            Text(
                 text = stringResource(R.string.household_you),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp),
             )
         }
         if (canRemove) {
@@ -386,7 +294,7 @@ internal fun InviteCard(household: Household, isWorking: Boolean, onCreateInvite
             // The code as a ticket on the leaf hero: big, spaced, easy to read out loud.
             val extended = MaterialTheme.extendedColors
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = FrizzyShapes.L,
                 color = extended.hero,
                 contentColor = extended.onHero,
                 border = BorderStroke(1.5.dp, extended.heroBorder),
@@ -405,7 +313,7 @@ internal fun InviteCard(household: Household, isWorking: Boolean, onCreateInvite
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
-                    FilledTonalButton(onClick = { copyToClipboard(context, invite.code) }) {
+                    FrizzyTonalButton(onClick = { copyToClipboard(context, invite.code) }) {
                         Text(stringResource(R.string.household_copy))
                     }
                 }
@@ -423,11 +331,11 @@ internal fun InviteCard(household: Household, isWorking: Boolean, onCreateInvite
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton(onClick = onCreateInvite, enabled = !isWorking, modifier = Modifier.weight(1f)) {
+            FrizzyTonalButton(onClick = onCreateInvite, enabled = !isWorking, modifier = Modifier.weight(1f)) {
                 Text(stringResource(if (invite == null) R.string.household_invite else R.string.household_invite_new), maxLines = 1)
             }
             if (invite != null) {
-                Button(
+                FrizzyButton(
                     onClick = {
                         val text = resources.getString(
                             R.string.household_share_message,
@@ -457,11 +365,11 @@ internal fun JoinCard(initialCode: String, isWorking: Boolean, onJoin: (String) 
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Done),
                 textStyle = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp),
-                shape = RoundedCornerShape(16.dp),
+                shape = FrizzyShapes.L,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
-            Button(onClick = { onJoin(code) }, enabled = !isWorking && code.isNotBlank(), modifier = Modifier.height(56.dp)) {
+            FrizzyButton(onClick = { onJoin(code) }, enabled = !isWorking && code.isNotBlank(), modifier = Modifier.height(56.dp)) {
                 Text(stringResource(R.string.household_join))
             }
         }
@@ -494,7 +402,7 @@ internal fun HouseholdStatus(state: HouseholdUiState, onRetry: () -> Unit, onOpe
         }
         state.errorRes?.let { error ->
             Text(stringResource(error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            if (state.household == null) TextButton(onClick = onRetry) { Text(stringResource(R.string.scanner_action_retry)) }
+            if (state.household == null) FrizzyTextButton(onClick = onRetry) { Text(stringResource(R.string.scanner_action_retry)) }
         }
         if (state.errorRes == R.string.household_error_full_free) {
             PremiumNudge(message = stringResource(R.string.premium_nudge_family), onOpenPremium = onOpenPremium)
@@ -508,14 +416,9 @@ internal fun HouseholdStatus(state: HouseholdUiState, onRetry: () -> Unit, onOpe
  */
 @Composable
 internal fun FamilyCard(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 4.dp, top = 6.dp),
-        )
-        ShelfieCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(FrizzySpacing.XS)) {
+        SectionTitle(title)
+        ShelfieCard(modifier = Modifier.fillMaxWidth(), shape = FrizzyShapes.L) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 content()
             }

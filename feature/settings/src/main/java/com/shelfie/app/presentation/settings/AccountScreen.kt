@@ -18,15 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -47,14 +45,23 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shelfie.app.core.ui.R
+import com.shelfie.app.domain.model.Category
+import com.shelfie.app.domain.model.FoodCategories
 import com.shelfie.app.domain.model.HouseholdAction
 import com.shelfie.app.domain.model.HouseholdActivity
 import com.shelfie.app.domain.model.HouseholdRole
+import com.shelfie.app.presentation.common.GlassIconButton
 import com.shelfie.app.presentation.common.MemberAvatar
 import com.shelfie.app.presentation.common.ScreenHeader
 import com.shelfie.app.presentation.common.ShelfieTopBar
 import com.shelfie.app.presentation.common.activityLabelRes
 import com.shelfie.app.presentation.common.displayName
+import com.shelfie.app.presentation.common.foodEmoji
+import com.shelfie.app.presentation.designsystem.FoodIcon
+import com.shelfie.app.presentation.designsystem.FoodIcons
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.theme.freshnessPalette
 import kotlinx.coroutines.launch
 
@@ -70,6 +77,7 @@ fun AccountRoute(
     onOpenPremium: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
     onOpenStatistics: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
     householdViewModel: HouseholdViewModel = hiltViewModel(),
 ) {
@@ -116,9 +124,23 @@ fun AccountRoute(
         ) {
             if (onNavigateUp == null) {
                 item(key = "header") {
+                    // Notifications and settings live here, so the pantry's header stays short.
                     ScreenHeader(
                         title = stringResource(R.string.tab_family),
                         subtitle = stringResource(R.string.family_subtitle),
+                        actions = {
+                            GlassIconButton(
+                                painter = painterResource(R.drawable.ic_notifications),
+                                contentDescription = stringResource(R.string.notifications_title),
+                                onClick = onOpenNotifications,
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            GlassIconButton(
+                                painter = painterResource(R.drawable.ic_settings),
+                                contentDescription = stringResource(R.string.settings_title),
+                                onClick = onOpenSettings,
+                            )
+                        },
                     )
                 }
             }
@@ -211,7 +233,7 @@ private fun SignInCard(onSignInClick: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Button(onClick = onSignInClick, modifier = Modifier.fillMaxWidth()) {
+        FrizzyButton(onClick = onSignInClick, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.account_sign_in_or_register))
         }
     }
@@ -230,7 +252,7 @@ private fun ColumnScope.ActivityPreview(events: List<HouseholdActivity>?, onSeeA
     }
     events.take(ACTIVITY_PREVIEW_COUNT).forEach { ActivityRow(it) }
     if (events.size > ACTIVITY_PREVIEW_COUNT) {
-        TextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.End)) {
+        FrizzyTextButton(onClick = onSeeAll, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(R.string.activity_see_all) + " (${events.size})")
         }
     }
@@ -270,10 +292,10 @@ internal fun ActivityRow(event: HouseholdActivity, modifier: Modifier = Modifier
             Box(
                 modifier = Modifier
                     .size(46.dp)
-                    .background(tile, RoundedCornerShape(16.dp)),
+                    .background(tile, FrizzyShapes.L),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = event.emoji ?: "•", style = MaterialTheme.typography.titleLarge)
+                FoodIcon(emoji = event.pictureKey(), size = 26.dp)
             }
             MemberAvatar(
                 email = event.actor,
@@ -294,9 +316,9 @@ internal fun ActivityRow(event: HouseholdActivity, modifier: Modifier = Modifier
             Text(
                 text = buildAnnotatedString {
                     append(actor)
-                    append(" · ")
+                    append(", ")
                     withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(action) }
-                    append(" · ")
+                    append(", ")
                     append(time)
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -307,3 +329,21 @@ internal fun ActivityRow(event: HouseholdActivity, modifier: Modifier = Modifier
         }
     }
 }
+
+/**
+ * What to draw for an event: a saved recipe shows a plate; otherwise the stored emoji when it
+ * has a picture, else one guessed from the name, so old or list events don't fall back to the
+ * neutral box ("📦" is that box, so it doesn't count as a picture).
+ */
+private fun HouseholdActivity.pictureKey(): String {
+    if (action == HouseholdAction.RECIPE_SAVED) return PLATE
+    emoji?.takeIf { it != BOX && FoodIcons.knows(it) }?.let { return it }
+    val guessed = foodEmoji(name, FoodCategories.guess(name) ?: Category.OTHER)
+    // Nothing recognisable: a list event shows the cart, anything else the plain box.
+    val onList = action == HouseholdAction.LIST_ADDED || action == HouseholdAction.LIST_BOUGHT
+    return if (guessed == BOX && onList) CART else guessed
+}
+
+private const val PLATE = "\uD83C\uDF7D"
+private const val BOX = "\uD83D\uDCE6"
+private const val CART = "\uD83D\uDED2"

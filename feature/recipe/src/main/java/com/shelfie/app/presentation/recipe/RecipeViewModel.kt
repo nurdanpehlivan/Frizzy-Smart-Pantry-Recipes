@@ -80,6 +80,7 @@ class RecipeViewModel @Inject constructor(
             }
             RecipeIntent.ExitCooking -> updateReady { it.copy(cooking = null) }
             RecipeIntent.ToggleFavorite -> toggleFavorite()
+            RecipeIntent.Delete -> delete()
             RecipeIntent.MarkCooked -> markCooked()
             RecipeIntent.AddMissingToShoppingList -> addMissingToShoppingList()
             RecipeIntent.SaveLeftovers -> saveLeftovers()
@@ -149,6 +150,14 @@ class RecipeViewModel @Inject constructor(
             recipeRepository.generateRescueRecipe(picked, MealType.at(LocalTime.now(clock)))
                 .onSuccess { _uiState.value = it.toReady(picked, isFromHistory = false) }
                 .onFailure { showFailure(picked, it) }
+        }
+    }
+
+    private fun delete() {
+        val ready = _uiState.value as? RecipeUiState.Ready ?: return
+        launchSafely {
+            recipeRepository.deleteSavedRecipe(ready.savedRecipeId)
+            _effects.send(RecipeEffect.Deleted)
         }
     }
 

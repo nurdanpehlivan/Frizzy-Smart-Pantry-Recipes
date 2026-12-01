@@ -1,12 +1,10 @@
 package com.shelfie.app.presentation.settings
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,13 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,7 +41,9 @@ import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.HouseholdAction
 import com.shelfie.app.domain.model.HouseholdActivity
 import com.shelfie.app.presentation.common.ShelfieTopBar
-import com.shelfie.app.presentation.common.shelfieFilterChipColors
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyRadius
+import com.shelfie.app.presentation.designsystem.FrizzyTabs
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.theme.extendedColors
@@ -111,14 +107,14 @@ fun NotificationsRoute(
     }
 }
 
-/** Kinds of event, each a filter chip. */
-private enum class ActivityKind(val emoji: String, @param:StringRes val labelRes: Int, val actions: Set<HouseholdAction>) {
-    ADDED("➕", R.string.activity_kind_added, setOf(HouseholdAction.ADDED)),
-    USED("🍽", R.string.activity_kind_used, setOf(HouseholdAction.USED, HouseholdAction.USED_SOME)),
-    WASTED("🗑", R.string.activity_kind_wasted, setOf(HouseholdAction.WASTED, HouseholdAction.REMOVED)),
-    FREEZER("❄", R.string.activity_kind_freezer, setOf(HouseholdAction.FROZE, HouseholdAction.THAWED)),
-    SHOPPING("🛒", R.string.activity_kind_shopping, setOf(HouseholdAction.LIST_ADDED, HouseholdAction.LIST_BOUGHT)),
-    RECIPES("👩‍🍳", R.string.activity_kind_recipes, setOf(HouseholdAction.RECIPE_SAVED)),
+/** Kinds of event, each a filter tab. */
+private enum class ActivityKind(@param:StringRes val labelRes: Int, val actions: Set<HouseholdAction>) {
+    ADDED(R.string.activity_kind_added, setOf(HouseholdAction.ADDED)),
+    USED(R.string.activity_kind_used, setOf(HouseholdAction.USED, HouseholdAction.USED_SOME)),
+    WASTED(R.string.activity_kind_wasted, setOf(HouseholdAction.WASTED, HouseholdAction.REMOVED)),
+    FREEZER(R.string.activity_kind_freezer, setOf(HouseholdAction.FROZE, HouseholdAction.THAWED)),
+    SHOPPING(R.string.activity_kind_shopping, setOf(HouseholdAction.LIST_ADDED, HouseholdAction.LIST_BOUGHT)),
+    RECIPES(R.string.activity_kind_recipes, setOf(HouseholdAction.RECIPE_SAVED)),
 }
 
 @Composable
@@ -157,28 +153,15 @@ private fun ActivityList(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
     ) {
         item(key = "filters") {
-            // Only kinds that happened, so no chip leads to an empty list.
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FilterChip(
-                    selected = kind == null,
-                    onClick = { kindName = null },
-                    label = { Text(stringResource(R.string.activity_kind_all) + " · ${events.size}") },
-                    shape = CircleShape,
-                    colors = shelfieFilterChipColors(),
-                )
-                ActivityKind.entries.filter { counts.getValue(it) > 0 }.forEach { k ->
-                    FilterChip(
-                        selected = kind == k,
-                        onClick = { kindName = if (kind == k) null else k.name },
-                        label = { Text("${k.emoji} ${stringResource(k.labelRes)} · ${counts.getValue(k)}") },
-                        shape = CircleShape,
-                        colors = shelfieFilterChipColors(),
-                    )
-                }
-            }
+            // Only kinds that happened, so no tab leads to an empty list.
+            val visibleKinds = ActivityKind.entries.filter { counts.getValue(it) > 0 }
+            val labels = listOf("${stringResource(R.string.activity_kind_all)} ${events.size}") +
+                visibleKinds.map { "${stringResource(it.labelRes)} ${counts.getValue(it)}" }
+            FrizzyTabs(
+                labels = labels,
+                selectedIndex = if (kind == null) 0 else visibleKinds.indexOf(kind) + 1,
+                onSelect = { index -> kindName = if (index == 0) null else visibleKinds[index - 1].name },
+            )
         }
         days.forEach { (day, dayEvents) ->
             item(key = "day_$day") {
@@ -219,7 +202,7 @@ private fun ActivityList(
     }
 }
 
-private val DAY_CARD_RADIUS = 22.dp
+private val DAY_CARD_RADIUS = FrizzyRadius.L
 
 /** How close to the end (in list rows) the next page starts loading. */
 private const val LOAD_MORE_THRESHOLD = 5
@@ -238,6 +221,6 @@ private fun EmptyState(onOpenFamily: () -> Unit, modifier: Modifier = Modifier) 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Button(onClick = onOpenFamily) { Text(stringResource(R.string.notifications_open_family)) }
+        FrizzyButton(onClick = onOpenFamily) { Text(stringResource(R.string.notifications_open_family)) }
     }
 }

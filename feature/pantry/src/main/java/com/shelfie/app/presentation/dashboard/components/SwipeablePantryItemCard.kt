@@ -1,55 +1,40 @@
 package com.shelfie.app.presentation.dashboard.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
-import com.shelfie.app.domain.model.FreshnessStatus
 import com.shelfie.app.presentation.common.FreshnessRing
-import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.daysLeftText
 import com.shelfie.app.presentation.common.displayEmoji
-import com.shelfie.app.presentation.common.emoji
 import com.shelfie.app.presentation.common.formatQuantity
 import com.shelfie.app.presentation.common.labelRes
 import com.shelfie.app.presentation.dashboard.DashboardItem
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.SwipeAction
+import com.shelfie.app.presentation.designsystem.SwipeActionsRow
 import com.shelfie.app.presentation.theme.freshnessPalette
 
-private val CardShape = RoundedCornerShape(20.dp)
-
-/** Swipe right → consumed, swipe left → wasted. */
+/**
+ * A pantry row with the shared swipe actions (DESIGN.md): right for eaten, left for thrown
+ * away. [hint] makes the row show both once by itself.
+ */
 @Composable
 fun SwipeablePantryItemCard(
     entry: DashboardItem,
@@ -57,127 +42,64 @@ fun SwipeablePantryItemCard(
     onWasted: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
+    hint: Boolean = false,
+    onHintShown: () -> Unit = {},
+    onSwiped: () -> Unit = {},
 ) {
-    val currentOnConsumed by rememberUpdatedState(onConsumed)
-    val currentOnWasted by rememberUpdatedState(onWasted)
-    val dismissState = rememberSwipeToDismissBoxState(
-        // Require a deliberate swipe; the 56dp default is easy to trigger while scrolling.
-        positionalThreshold = { totalDistance -> totalDistance * 0.4f },
-    )
-    val consumedLabel = stringResource(R.string.dashboard_action_consumed)
-    val wastedLabel = stringResource(R.string.dashboard_action_wasted)
-
-    SwipeToDismissBox(
-        state = dismissState,
-        modifier = modifier.semantics {
-            // Swipes aren't discoverable by TalkBack; expose the same actions explicitly.
-            customActions = listOf(
-                CustomAccessibilityAction(consumedLabel) { currentOnConsumed(); true },
-                CustomAccessibilityAction(wastedLabel) { currentOnWasted(); true },
-            )
-        },
-        onDismiss = { direction ->
-            when (direction) {
-                SwipeToDismissBoxValue.StartToEnd -> currentOnConsumed()
-                SwipeToDismissBoxValue.EndToStart -> currentOnWasted()
-                SwipeToDismissBoxValue.Settled -> Unit
-            }
-        },
-        backgroundContent = {
-            SwipeBackground(
-                direction = dismissState.dismissDirection,
-                progress = dismissState.progress,
-                consumedLabel = consumedLabel,
-                wastedLabel = wastedLabel,
-            )
-        },
+    val scheme = MaterialTheme.colorScheme
+    SwipeActionsRow(
+        modifier = modifier,
+        start = SwipeAction(
+            label = stringResource(R.string.dashboard_action_consumed),
+            icon = painterResource(R.drawable.ic_check),
+            color = MaterialTheme.freshnessPalette.fresh.accent,
+            // Light accents in dark mode need dark content; the card colour is the inverse in both modes.
+            contentColor = scheme.surfaceContainerLowest,
+            onAction = onConsumed,
+        ),
+        end = SwipeAction(
+            label = stringResource(R.string.dashboard_action_wasted),
+            icon = painterResource(R.drawable.ic_delete),
+            color = scheme.error,
+            contentColor = scheme.onError,
+            onAction = onWasted,
+        ),
+        hint = hint,
+        onHintShown = onHintShown,
+        onSwiped = onSwiped,
     ) {
         PantryItemCard(entry = entry, onClick = onClick)
     }
 }
 
-@Composable
-private fun SwipeBackground(
-    direction: SwipeToDismissBoxValue,
-    progress: Float,
-    consumedLabel: String,
-    wastedLabel: String,
-) {
-    val palette = MaterialTheme.freshnessPalette
-    val scheme = MaterialTheme.colorScheme
-    val (color, iconRes, label, alignment) = when (direction) {
-        SwipeToDismissBoxValue.StartToEnd ->
-            SwipeVisuals(palette.fresh.accent, R.drawable.ic_check, consumedLabel, Alignment.CenterStart)
-        SwipeToDismissBoxValue.EndToStart ->
-            SwipeVisuals(scheme.error, R.drawable.ic_delete, wastedLabel, Alignment.CenterEnd)
-        SwipeToDismissBoxValue.Settled ->
-            SwipeVisuals(Color.Transparent, null, null, Alignment.Center)
-    }
-    // Light accents in dark mode need dark content; the card colour is the inverse in both modes.
-    val contentColor = if (direction == SwipeToDismissBoxValue.EndToStart) scheme.onError else scheme.surfaceContainerLowest
-    val animatedColor by animateColorAsState(color, label = "swipeBackground")
-    val iconScale by animateFloatAsState(if (progress > 0.4f) 1.15f else 0.85f, label = "swipeIcon")
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .clip(CardShape)
-            .background(animatedColor)
-            .padding(horizontal = 24.dp),
-        contentAlignment = alignment,
-    ) {
-        if (iconRes != null && label != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(iconRes),
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.scale(iconScale),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = label, color = contentColor, style = MaterialTheme.typography.labelLarge)
-            }
-        }
-    }
-}
-
-private data class SwipeVisuals(
-    val color: Color,
-    val iconRes: Int?,
-    val label: String?,
-    val alignment: Alignment,
-)
-
 /**
- * One pantry item: a calm, flat white card for every group, so the list doesn't shout. Urgency
- * is carried by the freshness ring around the emoji and the coloured "days left" text.
+ * One pantry item as a flat row (DESIGN.md: rows, not cards): the food in its freshness ring,
+ * name, amount and place, and the days left as a small tag in the freshness colour.
  */
 @Composable
 fun PantryItemCard(entry: DashboardItem, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val colors = MaterialTheme.freshnessPalette.forStatus(entry.status)
     val item = entry.item
-    val isCritical = entry.status == FreshnessStatus.CRITICAL
 
-    // An opaque base under the glass, so the swipe colours don't shine through the card.
-    ShelfieCard(
-        onClick = onClick,
-        shape = CardShape,
+    // An opaque base, so the swipe colours don't shine through the row.
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background, CardShape),
+            .background(MaterialTheme.colorScheme.background)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 72.dp)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .heightIn(min = 68.dp)
+                .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FreshnessRing(
                 emoji = item.displayEmoji,
                 shelfLifeLeft = entry.shelfLifeLeft,
                 status = entry.status,
-                size = 56.dp,
+                size = 52.dp,
             )
             Column(
                 modifier = Modifier
@@ -193,12 +115,8 @@ fun PantryItemCard(entry: DashboardItem, modifier: Modifier = Modifier, onClick:
                 )
                 Text(
                     // Where it is kept, so a frozen or moved item visibly changes.
-                    text = stringResource(
-                        R.string.dashboard_item_summary,
-                        formatQuantity(item.quantity),
-                        stringResource(item.unit.labelRes),
-                        stringResource(item.category.labelRes),
-                    ) + " · " + item.location.emoji + " " + stringResource(item.location.labelRes),
+                    text = formatQuantity(item.quantity) + " " + stringResource(item.unit.labelRes) +
+                        ", " + stringResource(item.location.labelRes),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -208,11 +126,14 @@ fun PantryItemCard(entry: DashboardItem, modifier: Modifier = Modifier, onClick:
             Text(
                 // "≈": no printed date, the expiry is an estimate from the product type.
                 text = (if (item.isExpiryEstimated) "≈ " else "") + daysLeftText(entry.daysLeft),
-                // The ring carries the colour; the text only needs to stay readable on white.
-                style = if (isCritical) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium,
                 color = colors.onContainer,
                 maxLines = 1,
+                modifier = Modifier
+                    .background(colors.container, FrizzyShapes.S)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
             )
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

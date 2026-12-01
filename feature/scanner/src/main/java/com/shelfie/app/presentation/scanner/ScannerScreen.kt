@@ -12,37 +12,28 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,12 +47,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -76,26 +67,28 @@ import com.shelfie.app.domain.model.Category
 import com.shelfie.app.domain.model.ItemCondition
 import com.shelfie.app.domain.model.MeasurementUnit
 import com.shelfie.app.domain.model.PantryItem
+import com.shelfie.app.presentation.common.AiAllowance
+import com.shelfie.app.presentation.common.AiAllowanceLine
 import com.shelfie.app.presentation.common.BottomActionBar
 import com.shelfie.app.presentation.common.DetectedItemPlaceholder
 import com.shelfie.app.presentation.common.PremiumNudge
-import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.ShelfieTopBar
-import com.shelfie.app.presentation.common.glow
 import com.shelfie.app.presentation.common.item.EditItemSheet
 import com.shelfie.app.presentation.common.scanLineOverlay
-import com.shelfie.app.presentation.mascot.Frizzy
-import com.shelfie.app.presentation.mascot.FrizzyMood
+import com.shelfie.app.presentation.designsystem.ButtonLabel
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyOutlinedButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTonalButton
+import com.shelfie.app.presentation.mascot.OpenFridge
 import com.shelfie.app.presentation.scanner.components.DetectedItemCard
-import com.shelfie.app.presentation.theme.OnScanGradient
-import com.shelfie.app.presentation.theme.ScanGradient
 import com.shelfie.app.presentation.theme.ShelfieTheme
-import com.shelfie.app.presentation.theme.extendedColors
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.LocalDate
 
 /**
  * Stateful entry point: wires the [ScannerViewModel] to the camera / Photo Picker launchers and
@@ -212,7 +205,7 @@ fun ScannerScreen(
                 .padding(innerPadding),
         ) { target ->
             when (target) {
-                ScannerUiState.Idle -> IdleContent(onIntent = onIntent)
+                ScannerUiState.Idle -> IdleContent(onIntent = onIntent, onOpenPremium = onOpenPremium)
                 is ScannerUiState.Analyzing -> AnalyzingContent(imageUri = target.imageUri)
                 is ScannerUiState.Success -> ReviewContent(
                     state = target,
@@ -247,114 +240,49 @@ fun ScannerScreen(
 }
 
 /**
- * Before the photo: Frizzy asks what to look at, three cards say what a photo can be (receipts
- * are easy to miss otherwise), then the gradient camera button, the same as the dock's, and the
- * gallery as the quieter option.
+ * Before the photo, mostly picture and little text: an open fridge drawn in Frizzy's style, one
+ * short centred line under it that covers fridges, pantries and receipts, and the two ways in
+ * as tall buttons pinned at the bottom, where the thumb is, like a camera app.
  */
 @Composable
-private fun IdleContent(onIntent: (ScannerIntent) -> Unit) {
-    val extended = MaterialTheme.extendedColors
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(176.dp)
-                .background(extended.hero, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Frizzy(mood = FrizzyMood.HAPPY, size = 140.dp)
-        }
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = stringResource(R.string.scanner_idle_title),
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.scanner_idle_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            SourceCard("🧊", stringResource(R.string.location_fridge), stringResource(R.string.scanner_source_fridge_hint), Modifier.weight(1f).fillMaxHeight())
-            SourceCard("🗄", stringResource(R.string.location_pantry), stringResource(R.string.scanner_source_pantry_hint), Modifier.weight(1f).fillMaxHeight())
-            SourceCard("🧾", stringResource(R.string.scanner_source_receipt), stringResource(R.string.scanner_source_receipt_hint), Modifier.weight(1f).fillMaxHeight())
-        }
-        Spacer(modifier = Modifier.height(24.dp))
-        Surface(
-            onClick = { onIntent(ScannerIntent.OpenCamera) },
-            shape = CircleShape,
-            color = Color.Transparent,
-            contentColor = OnScanGradient,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .glow(extended.glow, CircleShape, radius = 12.dp)
-                .background(ScanGradient, CircleShape),
-        ) {
-            Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(painter = painterResource(R.drawable.ic_photo_camera), contentDescription = null, modifier = Modifier.size(24.dp))
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(text = stringResource(R.string.scanner_action_take_photo), style = MaterialTheme.typography.titleMedium)
-            }
-        }
-        Spacer(modifier = Modifier.height(10.dp))
-        OutlinedButton(
-            onClick = { onIntent(ScannerIntent.OpenPhotoPicker) },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-        ) {
-            ButtonIconLabel(R.drawable.ic_photo_library, R.string.scanner_action_pick_photo)
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "💡 " + stringResource(R.string.scanner_tip),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-/** One thing a photo can show, with a hint of how to frame it. */
-@Composable
-private fun SourceCard(emoji: String, title: String, hint: String, modifier: Modifier = Modifier) {
-    ShelfieCard(modifier = modifier, shape = RoundedCornerShape(22.dp)) {
+private fun IdleContent(onIntent: (ScannerIntent) -> Unit, onOpenPremium: () -> Unit) {
+    // The top bar already names the screen, so no second title here.
+    Column(modifier = Modifier.fillMaxSize().padding(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, top = 8.dp, bottom = 20.dp)) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(text = emoji, style = MaterialTheme.typography.titleMedium)
-            }
-            Text(text = title, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center, maxLines = 1)
+            OpenFridge(size = 240.dp)
+            Spacer(modifier = Modifier.height(20.dp))
             Text(
-                text = hint,
-                style = MaterialTheme.typography.labelSmall,
+                text = stringResource(R.string.scanner_hint_short),
+                // Balanced lines, so a short last word isn't left alone on its own line.
+                style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 300.dp),
             )
+        }
+        // Free scans left today, before the limit is hit; nothing for Premium users.
+        AiAllowanceLine(
+            kind = AiAllowance.SCANS,
+            onOpenPremium = onOpenPremium,
+            modifier = Modifier.padding(bottom = FrizzySpacing.S),
+        )
+        // Full width, one under the other, tall and with large labels: easy to hit and read.
+        FrizzyButton(
+            onClick = { onIntent(ScannerIntent.OpenCamera) },
+            modifier = Modifier.fillMaxWidth().height(64.dp),
+        ) {
+            ButtonLabel(painterResource(R.drawable.ic_photo_camera), stringResource(R.string.scanner_action_take_photo), large = true)
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        FrizzyOutlinedButton(
+            onClick = { onIntent(ScannerIntent.OpenPhotoPicker) },
+            modifier = Modifier.fillMaxWidth().height(64.dp),
+        ) {
+            ButtonLabel(painterResource(R.drawable.ic_photo_library), stringResource(R.string.scanner_action_pick_photo), large = true)
         }
     }
 }
@@ -451,14 +379,14 @@ private fun ReviewContent(
 @Composable
 private fun ConfirmBar(state: ScannerUiState.Success, onIntent: (ScannerIntent) -> Unit) {
     BottomActionBar {
-            OutlinedButton(
+            FrizzyOutlinedButton(
                 onClick = { onIntent(ScannerIntent.Reset) },
                 enabled = !state.isSaving,
                 modifier = Modifier.height(56.dp),
             ) {
                 Text(stringResource(R.string.scanner_action_rescan))
             }
-            Button(
+            FrizzyButton(
                 onClick = { onIntent(ScannerIntent.ConfirmItems) },
                 enabled = !state.isSaving && state.itemsToSave.isNotEmpty(),
                 modifier = Modifier.weight(1f).height(56.dp),
@@ -470,8 +398,8 @@ private fun ConfirmBar(state: ScannerUiState.Success, onIntent: (ScannerIntent) 
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 } else {
-                    ButtonIconLabel(
-                        iconRes = R.drawable.ic_check,
+                    ButtonLabel(
+                        icon = painterResource(R.drawable.ic_check),
                         text = pluralStringResource(
                             R.plurals.scanner_action_confirm,
                             state.itemsToSave.size,
@@ -515,15 +443,15 @@ private fun ErrorContent(state: ScannerUiState.Error, onIntent: (ScannerIntent) 
             Spacer(modifier = Modifier.height(12.dp))
         }
         if (state.canRetry && state.imageUri != null) {
-            Button(
+            FrizzyButton(
                 onClick = { onIntent(ScannerIntent.RetryAnalysis) },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) {
-                ButtonIconLabel(R.drawable.ic_refresh, R.string.scanner_action_retry)
+                ButtonLabel(painterResource(R.drawable.ic_refresh), stringResource(R.string.scanner_action_retry))
             }
             Spacer(modifier = Modifier.height(12.dp))
         }
-        FilledTonalButton(
+        FrizzyTonalButton(
             onClick = { onIntent(ScannerIntent.Reset) },
             modifier = Modifier.fillMaxWidth().height(56.dp),
         ) {
@@ -539,25 +467,9 @@ private fun ShelfiePhoto(imageUri: String, modifier: Modifier = Modifier) {
         contentDescription = stringResource(R.string.scanner_photo_description),
         contentScale = ContentScale.Crop,
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FrizzyShapes.L)
             .background(MaterialTheme.colorScheme.surfaceVariant),
     )
-}
-
-@Composable
-private fun ButtonIconLabel(iconRes: Int, textRes: Int) {
-    ButtonIconLabel(iconRes = iconRes, text = stringResource(textRes))
-}
-
-@Composable
-private fun ButtonIconLabel(iconRes: Int, text: String) {
-    Icon(
-        painter = painterResource(iconRes),
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-    )
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(text)
 }
 
 private const val PLACEHOLDER_COUNT = 3

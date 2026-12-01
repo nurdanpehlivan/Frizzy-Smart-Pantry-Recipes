@@ -48,7 +48,7 @@ data class HouseholdUiState(
 }
 
 /** What the household achieved together: the shared streak and this month's eaten vs thrown. */
-data class HouseholdImpact(val streakDays: Int, val monthEaten: Int, val monthWasted: Int)
+data class HouseholdImpact(val streakDays: Int, val monthEaten: Int, val monthWasted: Int, val sproutStage: Int = 1)
 
 @HiltViewModel
 class HouseholdViewModel @Inject constructor(
@@ -65,10 +65,10 @@ class HouseholdViewModel @Inject constructor(
      * Today is read once: the family tab is short-lived enough not to need a midnight ticker.
      */
     val impact: StateFlow<HouseholdImpact?> = combine(
-        observeWasteFreeStreak(LocalDate.now(clock)),
+        observeWasteFreeStreak.summary(LocalDate.now(clock)),
         observeStatistics(StatisticsPeriod.MONTH),
     ) { streak, month ->
-        streak?.let { HouseholdImpact(it, month.rescuedCount, month.wastedCount) }
+        streak?.let { HouseholdImpact(it.current, month.rescuedCount, month.wastedCount, it.sproutStage) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The settings route's `joinCode` argument, set when an invite link opened the app. */

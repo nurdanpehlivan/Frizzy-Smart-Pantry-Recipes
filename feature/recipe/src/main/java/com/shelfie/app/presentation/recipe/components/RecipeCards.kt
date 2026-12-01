@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shelfie.app.core.ui.R
 import com.shelfie.app.domain.model.Category
 import com.shelfie.app.domain.model.PantryItem
@@ -53,6 +49,9 @@ import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.displayEmoji
 import com.shelfie.app.presentation.common.emoji
 import com.shelfie.app.presentation.common.foodEmoji
+import com.shelfie.app.presentation.designsystem.FoodIcon
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTonalButton
 import com.shelfie.app.presentation.theme.extendedColors
 import com.shelfie.app.presentation.theme.freshnessPalette
 import java.time.LocalDate
@@ -94,31 +93,30 @@ fun RecipeHeroCard(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         RecipePlate(emojis = rescuedEmojis.take(MAX_ON_PLATE))
         Text(
-            text = stringResource(R.string.recipe_title).uppercase(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.tertiary,
-            modifier = Modifier.padding(top = 6.dp, start = 4.dp),
-        )
-        Text(
             text = recipe.title,
             style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(top = 6.dp, start = 4.dp, end = 4.dp),
+        )
+        // Plain facts in one line; what the recipe rescues is the good news, so it's green.
+        Text(
+            text = pluralStringResource(R.plurals.recipe_time_minutes, recipe.cookingTimeMinutes, recipe.cookingTimeMinutes) +
+                ", " + pluralStringResource(R.plurals.recipe_servings, recipe.servings, recipe.servings),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
-        FlowRowFacts(
-            facts = listOf(
-                "⏱" to pluralStringResource(
-                    R.plurals.recipe_time_minutes,
-                    recipe.cookingTimeMinutes,
-                    recipe.cookingTimeMinutes,
-                ),
-                "🍽" to pluralStringResource(R.plurals.recipe_servings, recipe.servings, recipe.servings),
-                "✓" to pluralStringResource(
+        if (recipe.rescuedIngredients.isNotEmpty()) {
+            Text(
+                text = pluralStringResource(
                     R.plurals.recipe_rescued_count,
                     recipe.rescuedIngredients.size,
                     recipe.rescuedIngredients.size,
                 ),
-            ),
-        )
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.freshnessPalette.fresh.onContainer,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
     }
 }
 
@@ -133,54 +131,24 @@ private fun RecipePlate(emojis: List<String>) {
         modifier = Modifier
             .fillMaxWidth()
             .height(200.dp)
-            .clip(RoundedCornerShape(30.dp))
+            .clip(FrizzyShapes.L)
             .background(scheme.tertiaryContainer)
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(180.dp)) {
             val r = size.minDimension / 2
-            drawCircle(color = Color.Black.copy(alpha = 0.08f), radius = r * 0.98f, center = center.copy(y = center.y + r * 0.08f))
             drawCircle(color = rim, radius = r)
             drawCircle(color = plate, radius = r * 0.82f)
             drawCircle(color = bed, radius = r * 0.62f)
         }
         emojis.forEachIndexed { index, emoji ->
             val spot = PlateSpots[index]
-            Text(
-                text = emoji,
-                fontSize = if (index == 0) 38.sp else 30.sp,
+            FoodIcon(
+                emoji = emoji,
+                size = if (index == 0) 44.dp else 36.dp,
                 modifier = Modifier.offset(x = spot.x, y = spot.y),
             )
-        }
-    }
-}
-
-/** Key facts as pills; the last one (items rescued) is the good news, so it's green. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FlowRowFacts(facts: List<Pair<String, String>>) {
-    val fresh = MaterialTheme.freshnessPalette.fresh
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        facts.forEachIndexed { index, (icon, label) ->
-            val highlighted = index == facts.lastIndex
-            Surface(
-                shape = CircleShape,
-                color = if (highlighted) fresh.container else MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = if (highlighted) fresh.onContainer else MaterialTheme.colorScheme.onSurface,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(text = icon)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(text = label, style = MaterialTheme.typography.labelLarge)
-                }
-            }
         }
     }
 }
@@ -202,7 +170,7 @@ fun RescuedIngredients(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { ingredient ->
                     val item = pantryItems.firstOrNull { it.name.equals(ingredient.name, ignoreCase = true) }
-                    ShelfieCard(modifier = Modifier.weight(1f), shape = RoundedCornerShape(20.dp)) {
+                    ShelfieCard(modifier = Modifier.weight(1f), shape = FrizzyShapes.L) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -225,7 +193,7 @@ fun RescuedIngredients(
                                         .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(text = ingredientEmoji(ingredient, pantryItems), fontSize = 22.sp)
+                                    FoodIcon(emoji = ingredientEmoji(ingredient, pantryItems), size = 25.dp)
                                 }
                             }
                             Text(
@@ -307,10 +275,10 @@ fun IngredientTile(
         Box(
             modifier = Modifier
                 .size(72.dp)
-                .background(container, RoundedCornerShape(22.dp)),
+                .background(container, FrizzyShapes.L),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = emoji, fontSize = 34.sp)
+            FoodIcon(emoji = emoji, size = 39.dp)
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
@@ -351,7 +319,7 @@ fun StepOverviewCard(number: Int, step: RecipeStep, modifier: Modifier = Modifie
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                     ) {
                         Text(
-                            text = "⏱ " + pluralStringResource(
+                            text = pluralStringResource(
                                 R.plurals.recipe_step_wait,
                                 step.durationMinutes,
                                 step.durationMinutes,
@@ -406,14 +374,14 @@ fun RecipeLinksCard(title: String, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(
+                FrizzyTonalButton(
                     onClick = { uriHandler.openUri("https://www.youtube.com/results?search_query=$query") },
                     modifier = Modifier.weight(1f),
-                ) { Text("▶ " + stringResource(R.string.recipe_links_video), maxLines = 1) }
-                FilledTonalButton(
+                ) { Text(stringResource(R.string.recipe_links_video), maxLines = 1) }
+                FrizzyTonalButton(
                     onClick = { uriHandler.openUri("https://www.google.com/search?q=$query") },
                     modifier = Modifier.weight(1f),
-                ) { Text("🔎 " + stringResource(R.string.recipe_links_web), maxLines = 1) }
+                ) { Text(stringResource(R.string.recipe_links_web), maxLines = 1) }
             }
         }
     }

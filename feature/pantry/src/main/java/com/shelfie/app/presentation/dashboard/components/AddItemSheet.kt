@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import com.shelfie.app.core.ui.R
 import com.shelfie.app.presentation.common.item.EditItemSheet
 import com.shelfie.app.presentation.dashboard.AddItemState
 import com.shelfie.app.presentation.dashboard.DashboardIntent
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
 import com.shelfie.app.presentation.theme.extendedColors
 
 /** "Add product": the regular edit form plus a barcode button that pre-fills it. */
@@ -57,7 +57,7 @@ fun AddItemSheet(state: AddItemState, onIntent: (DashboardIntent) -> Unit) {
             Surface(
                 onClick = scanBarcode,
                 enabled = !state.isLookingUp,
-                shape = RoundedCornerShape(18.dp),
+                shape = FrizzyShapes.L,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, MaterialTheme.extendedColors.glassBorder),
                 modifier = Modifier.fillMaxWidth(),
@@ -66,7 +66,7 @@ fun AddItemSheet(state: AddItemState, onIntent: (DashboardIntent) -> Unit) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
+                            .background(MaterialTheme.colorScheme.primaryContainer, FrizzyShapes.M),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(

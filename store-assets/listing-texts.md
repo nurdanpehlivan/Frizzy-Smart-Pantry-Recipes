@@ -19,7 +19,7 @@ Frizzy, evdeki yiyecekleri çöpe atmak yerine yemene yardım eden akıllı kile
 Buzdolabının, rafının ya da market fişinin tek bir fotoğrafını çek; ürünler son kullanma tahminleriyle birlikte otomatik eklensin. Barkod okutabilir ya da elle de ekleyebilirsin. Paketin üstündeki tarihi okutursan gerçek tarih kullanılır. Bozulmuş ya da tarihi geçmiş ürünleri de fark eder ve seni uyarır.
 
 ⏳ TAZELİĞİ TEK BAKIŞTA GÖR
-Yeşil-sarı-kırmızı çubuk, kilerinde neyin güvende, neyin yakında tüketilmesi gerektiğini gösterir. Son günü gelen ürünler için her gün hatırlatma alırsın. Ana ekran widget'ı en acil olanları gösterir.
+Her ürünün etrafındaki tazelik halkası, kalan raf ömrünü gösterir; neyin güvende, neyin bugün kullanılması gerektiğini tek bakışta görürsün. Son günü gelen ürünler için her gün hatırlatma alırsın. Ana ekran widget'ı en acil olanları gösterir.
 
 ❄️ DONDUR, ÇÖZ, "AÇTIM" DE
 Ürünü dondurunca raf ömrü uzar, çözünce kısalır, paketi açınca tarih kendiliğinden güncellenir. Yanlışlıkla mı bastın? Tek dokunuşla geri al.
@@ -34,7 +34,7 @@ Haftanın öğünlerini tariflerinle planla, eksik malzemeleri tek dokunuşla al
 Davet linkiyle tüm hane aynı kileri, alışveriş listesini, tarifleri ve haftalık planı birlikte kullanır. İstersen web panelden bilgisayarında da görebilirsin. Kim neyi ekledi, bitirdi ya da attı, anında bildirim olarak gelir; hanenin son hareketlerini tek ekranda görürsün.
 
 📊 İSRAFI NE KADAR AZALTTIĞINI GÖR
-Zamanında tükettiklerini, çöpe gidenleri ve tahmini tasarrufunu haftalık grafiklerle takip et.
+Zamanında tükettiklerini, çöpe gidenleri, kurtardığın kiloyu ve önlediğin CO₂'yi haftalık grafiklerle takip et. İsrafsız gün serini büyüt, rekorunu kır.
 
 🌍 SENİN DİLİNDE
 Türkçe, İngilizce, Almanca, İspanyolca ve Fransızca. Ürün adları ve tarifler de seçtiğin dile çevrilir.
@@ -63,7 +63,7 @@ Frizzy is the smart pantry app that helps you eat what you buy instead of throwi
 Snap your fridge, a shelf or a grocery receipt and items are added with estimated use-by dates. Scan a barcode or add by hand too. Scan the date printed on a pack to use the real one. Frizzy also spots food that looks spoiled or has expired and warns you.
 
 ⏳ FRESHNESS AT A GLANCE
-A green, amber and red bar shows what's safe and what to eat soon. Get a daily reminder for food on its last day, and a home-screen widget with what runs out first.
+A freshness ring around every item shows how much shelf life is left, so you can see what's safe and what to use today. Get a daily reminder for food on its last day, and a home-screen widget with what runs out first.
 
 ❄️ FREEZE, THAW, "I OPENED IT"
 Freezing extends the date, thawing shortens it, opening a pack updates it on its own. Tapped by mistake? Undo in one tap.
@@ -78,7 +78,7 @@ Plan the week's meals with your recipes and add what's missing to your list in o
 With one invite link, your whole household shares the same pantry, shopping list, recipes and weekly plan. See it all on the web panel too. When someone adds, uses up or throws something away, everyone gets a notification right away and sees it in the household's recent activity.
 
 📊 SEE HOW MUCH YOU SAVED
-Track what you ate in time, what was thrown away and your estimated savings, week by week.
+Track what you ate in time, what was thrown away, the kilos you rescued and the CO₂ you avoided, week by week. Grow your waste-free streak and beat your record.
 
 🌍 IN YOUR LANGUAGE
 English, Turkish, German, Spanish and French. Item names and recipes follow the language you pick.
@@ -107,7 +107,7 @@ Frizzy ist die smarte Vorrats-App, die dir hilft, zu essen, was du kaufst, statt
 Fotografiere Kühlschrank, Regal oder Kassenbon – Produkte werden mit geschätztem Haltbarkeitsdatum eingetragen. Oder scanne einen Barcode bzw. trage sie von Hand ein. Das aufgedruckte Datum kannst du einscannen. Frizzy erkennt auch verdorbene oder abgelaufene Lebensmittel und warnt dich.
 
 ⏳ FRISCHE AUF EINEN BLICK
-Ein grün-gelb-roter Balken zeigt, was sicher ist und was bald weg muss. Tägliche Erinnerung am letzten Tag und ein Widget für den Startbildschirm.
+Ein Frische-Ring um jedes Produkt zeigt die verbleibende Haltbarkeit – du siehst sofort, was sicher ist und was heute weg muss. Tägliche Erinnerung am letzten Tag und ein Widget für den Startbildschirm.
 
 ❄️ EINFRIEREN, AUFTAUEN, „GEÖFFNET“
 Einfrieren verlängert das Datum, Auftauen verkürzt es, Öffnen passt es automatisch an. Vertippt? Mit einem Tipp rückgängig.
@@ -122,7 +122,7 @@ Plane die Mahlzeiten der Woche und setze Fehlendes mit einem Tipp auf die Liste 
 Mit einem Einladungslink teilt der ganze Haushalt Vorrat, Einkaufsliste, Rezepte und Wochenplan – auch im Web-Panel. Wenn jemand etwas hinzufügt, aufbraucht oder wegwirft, bekommen alle sofort eine Benachrichtigung und sehen es in den letzten Aktivitäten.
 
 📊 SIEH, WIE VIEL DU GERETTET HAST
-Gegessen, weggeworfen und geschätzte Ersparnis – Woche für Woche.
+Gegessen, weggeworfen, gerettete Kilos und vermiedenes CO₂ – Woche für Woche. Bau deine Serie ohne Verschwendung aus.
 
 🌍 IN DEINER SPRACHE
 Deutsch, Englisch, Türkisch, Spanisch und Französisch.
@@ -151,7 +151,7 @@ Frizzy es la despensa inteligente que te ayuda a comer lo que compras en lugar d
 Haz una foto de la nevera, un estante o el tique de compra y los productos se añaden con su fecha de consumo estimada. También puedes escanear el código de barras o añadirlos a mano, y leer la fecha impresa en el envase. Frizzy detecta además alimentos estropeados o caducados y te avisa.
 
 ⏳ LA FRESCURA DE UN VISTAZO
-Una barra verde, ámbar y roja muestra qué está bien y qué hay que comer pronto. Recordatorio diario el último día y un widget para la pantalla de inicio.
+Un anillo de frescura en cada producto muestra cuánta vida útil le queda: ves al instante qué está bien y qué usar hoy. Recordatorio diario el último día y un widget para la pantalla de inicio.
 
 ❄️ CONGELAR, DESCONGELAR, «LO ABRÍ»
 Congelar alarga la fecha, descongelar la acorta y abrir un envase la ajusta solo. ¿Te equivocaste? Deshazlo con un toque.
@@ -166,7 +166,7 @@ Planifica las comidas de la semana y añade lo que falta a la lista, ordenada po
 Con un enlace de invitación, todo el hogar comparte despensa, lista, recetas y plan semanal, también en el panel web. Cuando alguien añade, termina o tira algo, todos reciben un aviso al instante y lo ven en la actividad reciente del hogar.
 
 📊 MIRA CUÁNTO HAS SALVADO
-Lo que comiste a tiempo, lo que tiraste y tu ahorro estimado, semana a semana.
+Lo que comiste a tiempo, lo que tiraste, los kilos salvados y el CO₂ evitado, semana a semana. Alarga tu racha sin desperdicio.
 
 🌍 EN TU IDIOMA
 Español, inglés, turco, alemán y francés.
@@ -195,7 +195,7 @@ Frizzy est le placard intelligent qui t'aide à manger ce que tu achètes au lie
 Photographie ton frigo, une étagère ou ton ticket de caisse : les produits sont ajoutés avec une date limite estimée. Tu peux aussi scanner un code-barres, les ajouter à la main ou lire la date imprimée sur l'emballage. Frizzy repère aussi les aliments abîmés ou périmés et te prévient.
 
 ⏳ LA FRAÎCHEUR EN UN COUP D'ŒIL
-Une barre verte, orange et rouge montre ce qui est sûr et ce qu'il faut manger vite. Rappel quotidien le dernier jour et widget pour l'écran d'accueil.
+Un anneau de fraîcheur autour de chaque produit montre la durée de conservation restante : tu vois tout de suite ce qui est sûr et ce qu'il faut utiliser aujourd'hui. Rappel quotidien le dernier jour et widget pour l'écran d'accueil.
 
 ❄️ CONGELER, DÉCONGELER, « J'AI OUVERT »
 Congeler prolonge la date, décongeler la raccourcit, ouvrir un emballage la met à jour tout seul. Une erreur ? Annule en un geste.
@@ -210,7 +210,7 @@ Planifie les repas de la semaine et ajoute ce qui manque à la liste, triée par
 Avec un lien d'invitation, tout le foyer partage placard, liste, recettes et planning, aussi sur le panneau web. Quand quelqu'un ajoute, termine ou jette quelque chose, tout le monde reçoit une notification tout de suite et le voit dans l'activité récente du foyer.
 
 📊 VOIS CE QUE TU AS SAUVÉ
-Ce que tu as mangé à temps, ce qui a été jeté et tes économies estimées, semaine après semaine.
+Ce que tu as mangé à temps, ce qui a été jeté, les kilos sauvés et le CO₂ évité, semaine après semaine. Fais grandir ta série sans gaspillage.
 
 🌍 DANS TA LANGUE
 Français, anglais, turc, allemand et espagnol.
@@ -222,3 +222,62 @@ Sans compte, tes données restent sur ton téléphone. Pas de pub, pas de revent
 Gratuit : 3 scans et 3 recettes par jour, famille de 2. Premium : 50 par jour et jusqu'à 6 personnes, pour tout le foyer.
 
 Moins de gaspillage, plus de saveur ! 🥬
+
+---
+
+## Release notes – 1.3.0 (versionCode 8)
+
+**tr-TR**
+<tr-TR>
+Yepyeni Frizzy! 🥬
+• Baştan tasarlanan arayüz ve ortada tarama butonlu yeni alt menü
+• Her üründe kalan raf ömrünü gösteren tazelik halkası
+• İsrafsız gün serisi: rozete dokun, istatistiklerini gör
+• Kurtarılan kg ve önlenen CO₂ istatistikleri
+• Ortak alışveriş listesinde kimin eklediği ve tariften gelen ürünler
+• Yenilenen aile sayfası, tarifler ve haftalık plan
+</tr-TR>
+
+**en-US**
+<en-US>
+A brand-new Frizzy! 🥬
+• Redesigned from scratch, with a new bottom bar and a scan button in the middle
+• A freshness ring on every item showing how much shelf life is left
+• Waste-free streak: tap the badge to open your stats
+• Stats for kilos rescued and CO₂ avoided
+• The shared shopping list shows who added each item and what came from a recipe
+• Refreshed household page, recipes and weekly plan
+</en-US>
+
+**de-DE**
+<de-DE>
+Ein ganz neues Frizzy! 🥬
+• Komplett neues Design mit neuer Leiste und Scan-Taste in der Mitte
+• Frische-Ring an jedem Produkt mit der restlichen Haltbarkeit
+• Serie ohne Verschwendung: Tippe aufs Abzeichen für deine Statistik
+• Gerettete Kilos und vermiedenes CO₂
+• Gemeinsame Einkaufsliste zeigt, wer was hinzugefügt hat und was aus Rezepten stammt
+• Überarbeitete Haushaltsseite, Rezepte und Wochenplan
+</de-DE>
+
+**es-ES**
+<es-ES>
+¡Un Frizzy totalmente nuevo! 🥬
+• Rediseño completo, con nueva barra inferior y botón de escaneo en el centro
+• Anillo de frescura en cada producto con la vida útil que le queda
+• Racha sin desperdicio: toca la insignia para ver tus estadísticas
+• Kilos salvados y CO₂ evitado
+• La lista compartida muestra quién añadió cada cosa y qué viene de una receta
+• Página del hogar, recetas y plan semanal renovados
+</es-ES>
+
+**fr-FR**
+<fr-FR>
+Un tout nouveau Frizzy ! 🥬
+• Design entièrement repensé, nouvelle barre avec bouton de scan au centre
+• Un anneau de fraîcheur sur chaque produit avec la durée restante
+• Série sans gaspillage : touche le badge pour voir tes statistiques
+• Kilos sauvés et CO₂ évité
+• La liste partagée montre qui a ajouté chaque article et ce qui vient d'une recette
+• Page du foyer, recettes et planning de la semaine revus
+</fr-FR>

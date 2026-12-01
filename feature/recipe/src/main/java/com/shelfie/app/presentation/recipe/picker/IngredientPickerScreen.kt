@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,7 +42,6 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shelfie.app.core.ui.R
@@ -57,6 +54,10 @@ import com.shelfie.app.presentation.common.ShelfieTopBar
 import com.shelfie.app.presentation.common.daysLeftText
 import com.shelfie.app.presentation.common.displayEmoji
 import com.shelfie.app.presentation.common.labelRes
+import com.shelfie.app.presentation.designsystem.FoodIcon
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
 import com.shelfie.app.presentation.mascot.MascotMessage
@@ -94,7 +95,7 @@ fun IngredientPickerScreen(
         bottomBar = {
             if (state.items.isNotEmpty()) {
                 BottomActionBar {
-                    Button(
+                    FrizzyButton(
                         onClick = onCreateRecipe,
                         enabled = state.selectedIds.isNotEmpty(),
                         modifier = Modifier.weight(1f).height(56.dp),
@@ -124,7 +125,7 @@ fun IngredientPickerScreen(
             )
             else -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, top = 4.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item(key = "tray") {
@@ -154,7 +155,7 @@ fun IngredientPickerScreen(
 @Composable
 private fun SelectionTray(selected: List<PantryItem>, modifier: Modifier = Modifier) {
     val extended = MaterialTheme.extendedColors
-    HighlightCard(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp)) {
+    HighlightCard(modifier = modifier.fillMaxWidth(), shape = FrizzyShapes.L) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Frizzy(mood = FrizzyMood.CHEF, size = 48.dp, animated = false)
@@ -186,7 +187,7 @@ private fun SelectionTray(selected: List<PantryItem>, modifier: Modifier = Modif
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (item != null) Text(text = item.displayEmoji, fontSize = 22.sp)
+                        if (item != null) FoodIcon(emoji = item.displayEmoji, size = 25.dp)
                     }
                 }
             }
@@ -201,7 +202,7 @@ private fun PickerRow(item: PantryItem, selected: Boolean, enabled: Boolean, onT
     val status = item.freshnessStatus(today)
     ShelfieCard(
         onClick = onToggle.takeIf { enabled },
-        shape = RoundedCornerShape(22.dp),
+        shape = FrizzyShapes.L,
         containerColor = if (selected) scheme.primaryContainer.copy(alpha = 0.45f) else Color.Unspecified,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) scheme.primary else MaterialTheme.extendedColors.glassBorder),
         modifier = Modifier

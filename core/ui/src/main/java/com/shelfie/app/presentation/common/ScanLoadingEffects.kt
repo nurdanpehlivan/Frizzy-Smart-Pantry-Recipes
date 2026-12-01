@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -30,12 +29,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.shelfie.app.presentation.common.ShelfieCard
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
 
 /** Grey placeholder with a highlight sweeping across it. */
 @Composable
 fun ShimmerBlock(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(8.dp),
+    shape: Shape = FrizzyShapes.S,
 ) {
     val base = MaterialTheme.colorScheme.surfaceContainerHigh
     val highlight = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
@@ -69,7 +69,7 @@ fun DetectedItemPlaceholder(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ShimmerBlock(modifier = Modifier.size(48.dp), shape = RoundedCornerShape(14.dp))
+            ShimmerBlock(modifier = Modifier.size(48.dp), shape = FrizzyShapes.M)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

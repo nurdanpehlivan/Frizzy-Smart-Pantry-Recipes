@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -30,6 +28,8 @@ import com.shelfie.app.presentation.common.FreshnessRing
 import com.shelfie.app.presentation.common.displayEmoji
 import com.shelfie.app.presentation.common.formatQuantity
 import com.shelfie.app.presentation.common.labelRes
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.theme.extendedColors
 import com.shelfie.app.presentation.theme.freshnessPalette
 import java.time.LocalDate
@@ -56,7 +56,7 @@ fun DetectedItemCard(
         onClick = onEdit,
         enabled = enabled,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = FrizzyShapes.L,
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         border = BorderStroke(
             if (warning != null) 2.dp else 1.dp,
@@ -151,8 +151,8 @@ private fun SpoiledWarning(warning: String, enabled: Boolean, onKeep: () -> Unit
             color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f),
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onKeep, enabled = enabled) { Text(stringResource(R.string.scanner_spoiled_keep)) }
-            TextButton(onClick = onDiscard, enabled = enabled) {
+            FrizzyTextButton(onClick = onKeep, enabled = enabled) { Text(stringResource(R.string.scanner_spoiled_keep)) }
+            FrizzyTextButton(onClick = onDiscard, enabled = enabled) {
                 Text(stringResource(R.string.scanner_spoiled_discard), color = MaterialTheme.colorScheme.error)
             }
         }

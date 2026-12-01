@@ -23,14 +23,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +39,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,13 +71,19 @@ import com.shelfie.app.presentation.common.FALLBACK_INGREDIENT_EMOJI
 import com.shelfie.app.presentation.common.HighlightCard
 import com.shelfie.app.presentation.common.ShelfieCard
 import com.shelfie.app.presentation.common.ShelfieTopBar
+import com.shelfie.app.presentation.designsystem.FoodIcon
+import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
+import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.FrizzyTonalButton
 import com.shelfie.app.presentation.theme.extendedColors
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 @Composable
 fun MealPlanRoute(
@@ -151,7 +153,7 @@ fun MealPlanScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.ScreenEdge, top = 4.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "week") {
@@ -166,7 +168,7 @@ fun MealPlanScreen(
                 )
             }
             item(key = "shopping") {
-                FilledTonalButton(
+                FrizzyTonalButton(
                     onClick = onAddMissing,
                     enabled = state.plannedCount > 0,
                     colors = ButtonDefaults.filledTonalButtonColors(
@@ -242,7 +244,7 @@ private fun DayStrip(days: List<DayPlan>, today: LocalDate, onSelect: (Int) -> U
             val dayName = day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
             Surface(
                 onClick = { onSelect(index) },
-                shape = RoundedCornerShape(16.dp),
+                shape = FrizzyShapes.L,
                 color = if (isToday) scheme.primary else scheme.surfaceContainerLowest,
                 contentColor = if (isToday) scheme.onPrimary else scheme.onSurface,
                 border = if (isToday) null else BorderStroke(1.dp, MaterialTheme.extendedColors.glassBorder),
@@ -299,11 +301,11 @@ private fun DayCard(day: DayPlan, isToday: Boolean, isPast: Boolean, onSlotClick
     }
     // Today is the highlight; past days fade, they're only there for reference.
     if (isToday) {
-        HighlightCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), content = content)
+        HighlightCard(modifier = Modifier.fillMaxWidth(), shape = FrizzyShapes.L, content = content)
     } else {
         ShelfieCard(
             modifier = Modifier.fillMaxWidth().alpha(if (isPast) PAST_ALPHA else 1f),
-            shape = RoundedCornerShape(26.dp),
+            shape = FrizzyShapes.L,
         ) { content() }
     }
 }
@@ -322,10 +324,10 @@ private fun SlotRow(meal: MealType, entry: MealPlanEntry?, onClick: () -> Unit) 
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .background(scheme.surfaceContainerHigh, RoundedCornerShape(12.dp)),
+                .background(scheme.surfaceContainerHigh, FrizzyShapes.M),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = entry?.recipe?.coverEmoji() ?: meal.emoji, style = MaterialTheme.typography.titleMedium)
+            FoodIcon(emoji = entry?.recipe?.coverEmoji() ?: meal.emoji, size = 22.dp)
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -397,10 +399,10 @@ private fun SlotSheet(
 
             entry?.recipe?.let { saved ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onOpenRecipe(saved.id) }, modifier = Modifier.weight(1f)) {
+                    FrizzyButton(onClick = { onOpenRecipe(saved.id) }, modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.plan_open_recipe), maxLines = 1)
                     }
-                    TextButton(onClick = onClear) { Text(stringResource(R.string.plan_clear)) }
+                    FrizzyTextButton(onClick = onClear) { Text(stringResource(R.string.plan_clear)) }
                 }
             }
 
@@ -416,9 +418,9 @@ private fun SlotSheet(
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (entry != null && entry.recipe == null) {
-                    TextButton(onClick = onClear) { Text(stringResource(R.string.plan_clear)) }
+                    FrizzyTextButton(onClick = onClear) { Text(stringResource(R.string.plan_clear)) }
                 }
-                TextButton(onClick = { onSaveNote(note) }) { Text(stringResource(R.string.action_save)) }
+                FrizzyTextButton(onClick = { onSaveNote(note) }) { Text(stringResource(R.string.action_save)) }
             }
 
             HorizontalDivider(color = MaterialTheme.extendedColors.glassBorder)
@@ -442,7 +444,7 @@ private fun SlotSheet(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(text = saved.coverEmoji(), style = MaterialTheme.typography.titleLarge)
+                        FoodIcon(emoji = saved.coverEmoji(), size = 26.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(saved.recipe.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
