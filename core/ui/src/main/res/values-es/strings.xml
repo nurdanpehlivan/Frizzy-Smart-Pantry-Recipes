@@ -404,6 +404,7 @@
     <string name="premium_manage">Gestionar suscripción</string>
     <string name="premium_restore">Restaurar compras</string>
     <string name="premium_not_now">Ahora no</string>
+    <string name="premium_offer_create_account">Crea una cuenta y empieza %1$d días gratis</string>
     <string name="premium_needs_account">Premium va unido a una cuenta, así funciona en todos tus móviles y para tu hogar.</string>
     <string name="premium_unavailable">Las suscripciones no están disponibles ahora en este dispositivo.</string>
     <string name="premium_granted">¡Bienvenido a Premium!</string>

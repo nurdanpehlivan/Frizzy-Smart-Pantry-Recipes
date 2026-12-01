@@ -88,11 +88,15 @@ Each visual answers one question, so nothing repeats:
 6. **8-week chart**: one stacked bar per week, eaten in green with waste on top in orange; tap a week for its numbers, or switch to a table.
 7. **"Nasıl hesaplanıyor?"**: the method opens on demand, not as a paragraph (R-17).
 
+## Launch screen
+
+Android 12+ shows Frizzy alone on the page colour (white, or charcoal at night), the same colour the first screen draws on, so launch flows into the app without a flash or an icon circle.
+
 ## Premium
 
 Woven in the way calorie and habit apps do it, never nagging:
 
-1. **Once, after onboarding**: the Premium page opens as a trial offer with a clear "Şimdi değil". It never opens by itself again.
+1. **Once, after onboarding**: a full-screen offer like other apps' paywalls (close ✕, what Premium gives, the plans, one trial button, "Şimdi değil"). Plans show before there is an account; starting then creates one. It never opens by itself again.
 2. **Near a free limit**: when one free recipe or scan is left, or none, a line says so where it's used (under "Tarif al", above the scan buttons) with a "Premium ile günde 50" link (`AiAllowanceLine`). Not a meter on every visit.
 3. **At a limit**: `PremiumNudge` explains which limit and what Premium gives (scans, recipes, family size).
 4. **Always findable**: the Premium card at the top of Settings.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Mirrors the Compose theme (presentation/theme) for the few places Views still draw. -->
-    <color name="brand_background">#FFFFF9F2</color>
-    <color name="brand_green">#FF23974F</color>
+    <color name="brand_background">#FFFFFFFF</color>
+    <color name="brand_green">#FF1F8A48</color>
 </resources>

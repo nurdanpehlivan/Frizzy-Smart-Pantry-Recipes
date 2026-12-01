@@ -405,6 +405,7 @@
     <string name="premium_manage">Gérer l\'abonnement</string>
     <string name="premium_restore">Restaurer les achats</string>
     <string name="premium_not_now">Pas maintenant</string>
+    <string name="premium_offer_create_account">Crée un compte, %1$d jours gratuits</string>
     <string name="premium_needs_account">Premium est lié à un compte : il marche sur tous tes téléphones et pour ton foyer.</string>
     <string name="premium_unavailable">Les abonnements ne sont pas disponibles sur cet appareil pour l\'instant.</string>
     <string name="premium_granted">Bienvenue dans Premium !</string>

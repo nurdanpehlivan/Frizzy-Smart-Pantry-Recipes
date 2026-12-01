@@ -411,6 +411,7 @@
     <string name="premium_manage">Manage subscription</string>
     <string name="premium_restore">Restore purchases</string>
     <string name="premium_not_now">Not now</string>
+    <string name="premium_offer_create_account">Create an account, start %1$d days free</string>
     <string name="premium_needs_account">Premium is linked to an account, so it works on all your phones and for your household.</string>
     <string name="premium_unavailable">Subscriptions aren\'t available on this device right now.</string>
     <string name="premium_granted">Welcome to Premium!</string>

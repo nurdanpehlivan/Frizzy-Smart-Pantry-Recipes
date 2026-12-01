@@ -404,6 +404,7 @@
     <string name="premium_manage">Abo verwalten</string>
     <string name="premium_restore">Käufe wiederherstellen</string>
     <string name="premium_not_now">Jetzt nicht</string>
+    <string name="premium_offer_create_account">Konto erstellen, %1$d Tage gratis starten</string>
     <string name="premium_needs_account">Premium ist an ein Konto gebunden und gilt so auf all deinen Handys und für deinen Haushalt.</string>
     <string name="premium_unavailable">Abos sind auf diesem Gerät gerade nicht verfügbar.</string>
     <string name="premium_granted">Willkommen bei Premium!</string>

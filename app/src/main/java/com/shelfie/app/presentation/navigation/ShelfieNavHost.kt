@@ -55,6 +55,7 @@ import com.shelfie.app.core.ui.R
 import com.shelfie.app.presentation.dashboard.DashboardRoute
 import com.shelfie.app.presentation.history.RecipeHistoryRoute
 import com.shelfie.app.presentation.mealplan.MealPlanRoute
+import com.shelfie.app.presentation.premium.PremiumOfferRoute
 import com.shelfie.app.presentation.premium.PremiumRoute
 import com.shelfie.app.presentation.recipe.RecipeDestination
 import com.shelfie.app.presentation.recipe.RecipeRoute
@@ -329,15 +330,15 @@ fun ShelfieNavHost(
                 )
             }
             composable<PremiumOfferDestination> {
-                PremiumRoute(
-                    onNavigateUp = { navController.navigateUp() },
-                    onOpenSettings = {
+                PremiumOfferRoute(
+                    onClose = { navController.navigateUp() },
+                    // Premium needs an account; starting the trial without one makes one first.
+                    onCreateAccount = {
                         navController.navigate(AccountDestination()) {
                             popUpTo(PremiumOfferDestination) { inclusive = true }
                             launchSingleTop = true
                         }
                     },
-                    onNotNow = { navController.navigateUp() },
                 )
             }
             composable<ScannerDestination> {

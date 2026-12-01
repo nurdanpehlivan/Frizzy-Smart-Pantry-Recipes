@@ -18,6 +18,7 @@ import com.shelfie.app.presentation.common.activityLabelRes
 import com.shelfie.app.presentation.common.displayName
 import com.shelfie.app.presentation.navigation.NOTIFICATIONS_DEEP_LINK
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -41,13 +42,16 @@ class HouseholdActivityNotifier @Inject constructor(
     /** [events] oldest first; does nothing for none or without notification permission. */
     fun show(events: List<HouseholdActivity>) {
         if (events.isEmpty() || !canPostNotifications()) return
+        val locale = Locale.getDefault()
+        // "Saadetkarayakali, eklendi: Havuç": the name (from the e-mail, so lower-case) opens the
+        // line with a capital, the action reads mid-sentence in lower case.
         val lines = events.map { event ->
             context.getString(
                 R.string.notification_household_line,
                 displayName(event.actor),
-                context.getString(event.action.activityLabelRes),
+                context.getString(event.action.activityLabelRes).lowercase(locale),
                 listOfNotNull(event.emoji, event.name).joinToString(" "),
-            )
+            ).capitalizeFirstLetter(locale)
         }
         val title = context.resources.getQuantityString(R.plurals.notification_household_title, events.size, events.size)
         val style = NotificationCompat.InboxStyle().setBigContentTitle(title)

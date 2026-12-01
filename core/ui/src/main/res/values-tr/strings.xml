@@ -407,6 +407,7 @@
     <string name="premium_manage">Aboneliği yönet</string>
     <string name="premium_restore">Satın alımları geri yükle</string>
     <string name="premium_not_now">Şimdi değil</string>
+    <string name="premium_offer_create_account">Hesap oluştur, %1$d gün ücretsiz başla</string>
     <string name="premium_needs_account">Premium bir hesaba bağlıdır; böylece tüm telefonlarında ve hanende çalışır.</string>
     <string name="premium_unavailable">Abonelik şu anda bu cihazda kullanılamıyor.</string>
     <string name="premium_granted">Premium\'a hoş geldin!</string>
