@@ -281,3 +281,57 @@ Un tout nouveau Frizzy ! 🥬
 • La liste partagée montre qui a ajouté chaque article et ce qui vient d'une recette
 • Page du foyer, recettes et planning de la semaine revus
 </fr-FR>
+
+---
+
+## Release notes – 1.4.0 (versionCode 9)
+
+<tr-TR>
+Frizzy daha sade ve kullanışlı! 🥬
+• Tüm ekranlarda yenilenen, daha okunaklı tasarım
+• Yeni "Fotoğrafla ekle" ekranı
+• Koyu tema baştan düzenlendi, gece göz yormuyor
+• Kaydırarak ya da basılı tutarak silme; yanlışlıkla sildiysen geri al
+• Para birimi artık bulunduğun ülkeye göre ayarlanıyor
+• İstatistiklerde daha anlaşılır özet ve seri kartı
+</tr-TR>
+
+<en-US>
+A cleaner, easier Frizzy! 🥬
+• A refreshed, easier-to-read design on every screen
+• A new "Add with a photo" screen
+• Dark theme reworked, easier on the eyes at night
+• Swipe or long-press to delete, with undo if you slip
+• Currency now follows the country you're in
+• Clearer stats summary and streak card
+</en-US>
+
+<de-DE>
+Frizzy, aufgeräumter und einfacher! 🥬
+• Überarbeitetes, besser lesbares Design auf allen Seiten
+• Neuer Bildschirm „Mit Foto hinzufügen“
+• Dunkles Design neu abgestimmt, angenehmer am Abend
+• Wischen oder lange drücken zum Löschen, mit Rückgängig
+• Die Währung richtet sich jetzt nach deinem Land
+• Klarere Statistik und Serien-Karte
+</de-DE>
+
+<es-ES>
+¡Frizzy, más limpio y sencillo! 🥬
+• Diseño renovado y más legible en todas las pantallas
+• Nueva pantalla «Añadir con una foto»
+• Tema oscuro rehecho, más cómodo de noche
+• Desliza o mantén pulsado para borrar, y deshaz si te equivocas
+• La moneda ahora sigue el país en el que estás
+• Resumen de estadísticas y tarjeta de racha más claros
+</es-ES>
+
+<fr-FR>
+Frizzy, plus clair et plus simple ! 🥬
+• Un design revu et plus lisible sur tous les écrans
+• Nouvel écran « Ajouter avec une photo »
+• Thème sombre retravaillé, plus doux le soir
+• Glisse ou appuie longuement pour supprimer, avec annulation
+• La devise suit désormais le pays où tu es
+• Statistiques et carte de série plus claires
+</fr-FR>

@@ -7,11 +7,20 @@ rafının ya da market fişinin fotoğrafını çek; ürünler son kullanma tari
 Buzdolabı maskotumuz Frizzy, yiyecekler bozulmadan seni uyarır ve bozulmak üzere olanları hızlı,
 gerçek tariflere dönüştürür.
 
-<p>
-  <img src="store-assets/tr/ekran-1.png" width="180" alt="Kiler">
-  <img src="store-assets/tr/ekran-2.png" width="180" alt="Kurtarma tarifi">
-  <img src="store-assets/tr/ekran-3.png" width="180" alt="Dondur, çöz, açtım">
-  <img src="store-assets/tr/ekran-4.png" width="180" alt="Alışveriş listesi">
+<p align="center">
+  <img src="store-assets/tr/tanitim-grafigi-1024x500-v2.png" width="720" alt="Frizzy: kilerini takip et, israfı bitir">
+</p>
+
+<p align="center">
+  <img src="store-assets/tr/ekran-1.png" width="200" alt="Kiler tek bakışta">
+  <img src="store-assets/tr/ekran-2.png" width="200" alt="Fotoğrafla ekle">
+  <img src="store-assets/tr/ekran-3.png" width="200" alt="Aile paylaşımı">
+  <img src="store-assets/tr/ekran-4.png" width="200" alt="Kurtarma tarifleri">
+</p>
+<p align="center">
+  <img src="store-assets/tr/ekran-5.png" width="200" alt="Alışveriş listesi">
+  <img src="store-assets/tr/ekran-6.png" width="200" alt="İstatistikler ve seri">
+  <img src="store-assets/tr/ekran-7.png" width="200" alt="Koyu tema">
 </p>
 
 > Depo ve koddaki paketler hâlâ uygulamanın çalışma adı olan *Shelfie* adını taşıyor. Play'deki
@@ -22,17 +31,21 @@ gerçek tariflere dönüştürür.
 - **Fotoğraf, barkod ya da elle ekleme.** Gemini; buzdolabı, raf ya da fiş fotoğrafındaki
   yiyecekleri tahmini raf ömrüyle listeler, bozulmuş ya da tarihi geçmiş görünenleri işaretler.
   Paketteki tarih telefonda (ML Kit) okunur; barkodlar Open Food Facts'te aranır.
-- **Tazelik tek bakışta.** Yeşil-sarı-kırmızı çubuk; buzdolabı, dondurucu ve kiler filtreleri;
-  son günü gelenler için günlük hatırlatma ve ana ekran widget'ı.
+- **Tazelik tek bakışta.** Her ürünün etrafında tazelik halkası, yeşil-sarı-kırmızı özet çubuğu;
+  buzdolabı, dondurucu ve kiler filtreleri; son günü gelenler için günlük hatırlatma ve ana
+  ekran widget'ı.
 - **Dondur, çöz, "açtım", yarısını kullandım.** Tarihler yaptığın işe göre güncellenir; geri
-  alınabilir.
+  alınabilir. Satırı kaydırarak tüketildi ya da
+  çöpe gitti diye işaretle.
 - **Kurtarma tarifleri.** Bozulmak üzere olan ya da seçtiğin ürünlerle hızlı tarifler,
   zamanlayıcılı adım adım pişirme, video ve tarif sitelerine bağlantı, artanları kilere geri
   kaydetme, tarif geçmişi ve favoriler.
 - **Haftalık plan ve reyonlara göre alışveriş listesi;** alınanlar doğrudan kilere geçer.
 - **Aile paylaşımı.** Hane başına tek kiler, liste, plan ve tarif geçmişi; davet kodu, Play
   kurulumu üzerinden linkle taşınır.
-- **İstatistikler.** Tüketilen ve çöpe giden, kendi para biriminde tahmini tasarruf.
+- **İstatistikler.** Tüketilen ve çöpe giden, kurtarılan kilo, önlenen CO₂ ve telefonun
+  bulunduğu ülkenin para biriminde tahmini tasarruf. İsrafsız gün serisi, Frizzy'nin başındaki
+  filizi fidandan çiçeğe büyütür.
 - **Beş dil** (TR, EN, DE, ES, FR) ve uygulama içi dil seçici; ürün adları ve kayıtlı tarifler
   seçilen dile çevrilip saklanır.
 - **İsteğe bağlı hesap:** diğer telefonlarla ve web panelle senkron. Hesap yoksa veriler
@@ -40,13 +53,21 @@ gerçek tariflere dönüştürür.
 - **Frizzy Premium** (Google Play Faturalandırma): günde 3 yerine 50 yapay zekâ taraması ve tarif,
   2 yerine 6 kişiye kadar hane; sunucuda doğrulanır.
 
+## Tasarım
+
+Frizzy hazır Material görünümünü kullanmaz. `core:ui` içinde kendi küçük tasarım sistemi var:
+boşluk ve köşe ölçüleri, liste satırları, butonlar, sekmeler, ilk kullanımda ipucu gösteren
+kaydırma eylemleri ve kontrastı ölçülmüş açık ve koyu renk paletleri. Yiyecekler 3D Fluent
+Emoji (MIT) ile gösterilir, buzdolabı maskotu kodla çizilir. Her ekranın uyduğu kurallar
+[DESIGN.md](DESIGN.md) dosyasında.
+
 ## Mimari
 
 Temiz katmanlı MVVM, Gradle modüllerine bölünmüş: `core:domain` (saf Kotlin), `core:data`,
 `core:ui`, her özellik için bir modül ve `app` kabuğu; ortak derleme ayarları `build-logic`'te.
 Ayrıntılar: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Teknolojiler:** Kotlin, Jetpack Compose (Material 3), Hilt, Room, DataStore, WorkManager,
+**Teknolojiler:** Kotlin, Jetpack Compose (Material 3 üzerinde kendi tasarım sistemi), Hilt, Room, DataStore, WorkManager,
 Retrofit + kotlinx.serialization, Coil, Glance, ML Kit, Play Billing, Play Install Referrer.
 
 **Sunucu:** [`backend/`](backend/README.md) altında D1 veritabanlı bir Cloudflare Worker. Gemini
@@ -102,8 +123,8 @@ Yoksa *Build → Generate Signed App Bundle* kullan. Play'e her yüklemede
 
 ## Mağaza sayfası
 
-`store-assets/` klasöründe Play Store simgesi, tanıtım grafikleri ve ekran görüntüleri (`tr/`,
-`en/`) ile beş dilde ad ve açıklamaların yer aldığı
+`store-assets/` klasöründe Play Store simgesi, tanıtım grafikleri ve yedi ekran görüntüsü
+(`tr/`, `en/`; `-v2` ile biten dosyalar en yeni simge ve tanıtım grafiği) ile beş dilde ad ve açıklamaların yer aldığı
 [`listing-texts.md`](store-assets/listing-texts.md) bulunur.
 
 ## Gizlilik
