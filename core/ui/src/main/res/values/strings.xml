@@ -16,16 +16,7 @@
 
     <!-- Dashboard -->
     <string name="dashboard_title">My pantry</string>
-    <plurals name="dashboard_summary_title">
-        <item quantity="one">%d product about to spoil</item>
-        <item quantity="other">%d products about to spoil</item>
-    </plurals>
-    <string name="dashboard_summary_ring_caption">use soon</string>
-    <string name="dashboard_filter_all">All %1$d</string>
-    <string name="dashboard_swipe_hint">Swipe right when eaten, left when thrown away.</string>
     <string name="dashboard_group_empty">Nothing in this group.</string>
-    <string name="dashboard_item_summary">%1$s %2$s, %3$s</string>
-    <string name="dashboard_badge_urgent">Urgent</string>
     <string name="dashboard_expires_today">Last day today</string>
     <string name="dashboard_expires_tomorrow">Tomorrow</string>
     <plurals name="dashboard_days_left">
@@ -52,8 +43,6 @@
 
     <!-- Scanner -->
     <string name="scanner_title">Add with a photo</string>
-    <string name="scanner_idle_title">What\'s on your shelf?</string>
-    <string name="scanner_idle_subtitle">Take a photo of your fridge, pantry or receipt and we\'ll list the food in it for you.</string>
     <string name="scanner_action_take_photo">Take a photo</string>
     <string name="scanner_action_pick_photo">Choose from gallery</string>
     <string name="scanner_analyzing">Detecting products…</string>
@@ -146,15 +135,8 @@
     <string name="dashboard_rescue_title">Turn them into a meal</string>
     <string name="dashboard_rescue_subtitle">A 15-minute recipe with what\'s about to spoil</string>
     <string name="dashboard_rescue_action">Get recipe</string>
-    <string name="dashboard_subtitle">Your fridge, freezer and pantry in one place</string>
-    <string name="dashboard_use_soon">Use soon</string>
     <string name="dashboard_quick_add">Quick add</string>
-    <string name="dashboard_show_all">Show all</string>
     <!-- Unit shown next to a big count, so it carries no number itself. -->
-    <plurals name="dashboard_product_count">
-        <item quantity="one">product</item>
-        <item quantity="other">products</item>
-    </plurals>
 
     <string name="error_daily_quota">Today\'s free AI quota is used up. It resets tomorrow, or you can enable billing in Google AI Studio.</string>
 
@@ -178,7 +160,6 @@
     <string name="tab_recipes">Recipes</string>
     <string name="tab_family">Family</string>
     <string name="tab_shopping">Shopping</string>
-    <string name="tab_statistics">Stats</string>
 
     <!-- Recipe: history actions -->
     <string name="recipe_action_favorite">Add to favourites</string>
@@ -234,7 +215,6 @@
     <string name="stats_tile_rescued">eaten in time</string>
     <string name="stats_tile_wasted">thrown away</string>
     <string name="stats_tile_savings">estimated savings</string>
-    <string name="stats_tile_savings_detail">estimated savings, %1$d saved just in time</string>
     <string name="stats_savings_rescued">%1$d saved just in time</string>
     <string name="stats_tile_wasted_value">thrown away (value)</string>
     <string name="stats_breakdown_open">Show details</string>
@@ -267,7 +247,6 @@
     <string name="settings_notifications_hint">A quick recipe for products about to spoil.</string>
     <string name="settings_reminder_hint">Android may deliver it a little later to save battery.</string>
     <string name="settings_section_freshness">Freshness</string>
-    <string name="settings_critical_days">A product is critical when it has at most</string>
     <plurals name="settings_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -288,15 +267,6 @@
     <string name="add_item_saved">%1$s added to your pantry</string>
 
     <!-- Frizzy, the mascot -->
-    <string name="mascot_name">Frizzy</string>
-    <string name="greeting_morning">Good morning!</string>
-    <string name="greeting_afternoon">Hi there!</string>
-    <string name="greeting_evening">Good evening!</string>
-    <plurals name="frizzy_critical">
-        <item quantity="one">%d product needs you today. Let\'s cook it before it spoils!</item>
-        <item quantity="other">%d products need you today. Let\'s cook them before they spoil!</item>
-    </plurals>
-    <string name="frizzy_all_fresh">Everything in here is fresh. Nice work!</string>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>
@@ -393,8 +363,6 @@
     <string name="picker_empty">Nothing in your pantry is still good to cook with.</string>
     <string name="picker_hint">Pick up to %1$d products and we\'ll make a quick recipe that uses them all.</string>
     <string name="picker_entry_title">Cook with what I have</string>
-    <string name="picker_entry_subtitle">Pick any products from your pantry and get a recipe for them.</string>
-    <string name="scanner_source_receipt">Receipt</string>
     <plurals name="picker_create">
         <item quantity="one">Make a recipe with %d ingredient</item>
         <item quantity="other">Make a recipe with %d ingredients</item>
@@ -402,7 +370,6 @@
 
     <!-- Weekly meal plan. -->
     <string name="plan_title">Weekly plan</string>
-    <string name="plan_entry_subtitle">Plan the week\'s meals with your recipes.</string>
     <string name="plan_today">Today</string>
     <string name="plan_add">Add</string>
     <string name="plan_add_missing">Add the week\'s missing ingredients to the list</string>
@@ -493,10 +460,6 @@
         <item quantity="one">%d product added to the pantry</item>
         <item quantity="other">%d products added to the pantry</item>
     </plurals>
-    <plurals name="shopping_stock_up_all">
-        <item quantity="one">Put %d in the pantry</item>
-        <item quantity="other">Put %d in the pantry</item>
-    </plurals>
 
     <!-- Cooking timer and leftovers. -->
     <string name="recipe_timer_done">Done! Tap to restart</string>
@@ -539,15 +502,12 @@
     <string name="scanner_spoiled_keep">Keep it</string>
     <string name="scanner_spoiled_discard">Throw away</string>
     <string name="scanner_spoiled_discarded">Thrown away, counted in your statistics</string>
-    <string name="dashboard_freshness_title">Pantry at a glance</string>
-    <string name="dashboard_freshness_bar">%1$d safe, %2$d heads up, %3$d critical</string>
     <plurals name="dashboard_product_count_total">
         <item quantity="one">%d product</item>
         <item quantity="other">%d products</item>
     </plurals>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_system">Device language</string>
-    <string name="settings_language_hint">Frizzy follows your phone\'s language, or English if it isn\'t one of these. Pick one to change it just for Frizzy.</string>
     <string name="household_code_ready">Invite code %1$s is ready. Sign in or create an account above, then tap Join.</string>
     <string name="household_error_full_free">That household is full: free households have 2 people. With Premium, up to 6.</string>
     <string name="household_limit">Up to %1$d people in your household. Premium raises it to 6.</string>
@@ -608,7 +568,6 @@
     <string name="activity_kind_shopping">Shopping</string>
     <string name="activity_kind_recipes">Recipes</string>
     <string name="family_subtitle">Share one pantry with the people you live with</string>
-    <string name="household_hero_title">Your household</string>
     <string name="household_members_count">%1$d / %2$d people</string>
     <string name="household_role_owner">Owner</string>
     <string name="household_role_member">Member</string>
@@ -652,14 +611,11 @@
         <item quantity="one">%d item needs you</item>
         <item quantity="other">%d items need you</item>
     </plurals>
-    <string name="dashboard_hero_critical_message">Eat or cook them before they spoil.</string>
     <plurals name="dashboard_hero_warning_title">
         <item quantity="one">%d item to use this week</item>
         <item quantity="other">%d items to use this week</item>
     </plurals>
-    <string name="dashboard_hero_warning_message">Nothing urgent. I\'ll tell you when something is.</string>
     <string name="dashboard_hero_fresh_title">Everything\'s fresh!</string>
-    <string name="dashboard_hero_fresh_message">Nothing needs you right now. I\'ll keep an eye on it.</string>
     <string name="dashboard_use_today">Use first</string>
     <string name="dashboard_action_eaten_item">Mark %1$s as eaten</string>
     <string name="dashboard_action_cook_item">Cook with %1$s</string>
@@ -669,7 +625,6 @@
         <item quantity="one">%d bought, ready to put away</item>
         <item quantity="other">%d bought, ready to put away</item>
     </plurals>
-    <string name="shopping_tag_recipe">Recipe</string>
     <string name="shopping_for_recipe">For a recipe</string>
     <string name="shopping_deleted">%1$s removed from the list</string>
     <string name="shopping_added_by">Added by %1$s</string>
@@ -722,12 +677,7 @@
     </plurals>
 
     <!-- Scanner v2: what a photo can show, and a framing tip. -->
-    <string name="scanner_source_fridge_hint">Shelves and door</string>
-    <string name="scanner_source_pantry_hint">Cupboards</string>
-    <string name="scanner_source_receipt_hint">After shopping</string>
-    <string name="scanner_tip">Tip: good light and one shelf at a time give the best results.</string>
     <string name="scanner_hint_short">Fridge, pantry or receipt: one shelf in good light works best.</string>
-    <string name="scanner_sources_title">What you can photograph</string>
     <string name="edit_preview_placeholder">New product</string>
 
     <!-- Frizzy's sprout: grows with the waste-free streak (statistics). -->
@@ -738,10 +688,6 @@
     <plurals name="stats_sprout_stage_day">
         <item quantity="one">Day %d</item>
         <item quantity="other">Day %d</item>
-    </plurals>
-    <plurals name="stats_sprout_next">
-        <item quantity="one">%d more day and Frizzy\'s sprout grows.</item>
-        <item quantity="other">%d more days and Frizzy\'s sprout grows.</item>
     </plurals>
     <plurals name="stats_sprout_next_short">
         <item quantity="one">%1$d day to %2$s</item>

@@ -63,15 +63,7 @@ fun AiAllowanceLine(
         viewModel.refresh()
         onPauseOrDispose {}
     }
-    val current = quota ?: return
-    if (current.isPremium) return
-    val (used, limit) = when (kind) {
-        AiAllowance.RECIPES -> current.recipesUsed to current.recipeLimit
-        AiAllowance.SCANS -> current.scansUsed to current.scanLimit
-    }
-    val left = (limit - used).coerceAtLeast(0)
-    // Only near the limit (the last one, or none left), like ChatGPT: not a meter on every visit.
-    if (left > NEAR_LIMIT) return
+    val left = quota?.let { freeLeftToShow(it, kind) } ?: return
     Column(modifier = modifier) {
         Text(
             text = when {
@@ -85,6 +77,20 @@ fun AiAllowanceLine(
         )
         FrizzyLinkButton(text = stringResource(R.string.ai_allowance_more), onClick = onOpenPremium, color = linkColor)
     }
+}
+
+/**
+ * How many free uses are left, when that is worth saying: only near the limit (the last one,
+ * or none), like ChatGPT, not a meter on every visit; never for Premium. `null` means say nothing.
+ */
+internal fun freeLeftToShow(quota: QuotaStatus, kind: AiAllowance): Int? {
+    if (quota.isPremium) return null
+    val (used, limit) = when (kind) {
+        AiAllowance.RECIPES -> quota.recipesUsed to quota.recipeLimit
+        AiAllowance.SCANS -> quota.scansUsed to quota.scanLimit
+    }
+    val left = (limit - used).coerceAtLeast(0)
+    return left.takeIf { it <= NEAR_LIMIT }
 }
 
 private const val NEAR_LIMIT = 1

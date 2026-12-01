@@ -6,7 +6,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,10 +32,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shelfie.app.core.ui.R
@@ -44,6 +41,8 @@ import com.shelfie.app.domain.model.FreshnessStatus
 import com.shelfie.app.presentation.common.FreshnessRing
 import com.shelfie.app.presentation.common.MemberAvatar
 import com.shelfie.app.presentation.designsystem.FrizzyButton
+import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzySpacing
 import com.shelfie.app.presentation.designsystem.FrizzyTextButton
 import com.shelfie.app.presentation.mascot.Frizzy
 import com.shelfie.app.presentation.mascot.FrizzyMood
@@ -90,72 +89,66 @@ fun OnboardingScreen(onFinished: () -> Unit) {
         }
     }
 
+    // Plain page like the rest of the app: progress and "Skip" on top, the picture, then the
+    // words left-aligned, and the one action at the bottom where the thumb is.
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.background),
-                ),
-            )
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = FrizzySpacing.ScreenEdge, end = FrizzySpacing.S),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ProgressSegments(count = pages.size, current = pagerState.currentPage, modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(FrizzySpacing.S))
             if (!isLast) {
                 FrizzyTextButton(onClick = onFinished) { Text(stringResource(R.string.onboarding_skip)) }
             } else {
-                Spacer(modifier = Modifier.height(48.dp))
+                Spacer(modifier = Modifier.height(48.dp).width(64.dp))
             }
         }
 
         HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { index ->
             val page = pages[index]
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize().padding(horizontal = FrizzySpacing.ScreenEdge),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(if (page.sample == PageSample.NONE) 260.dp else 220.dp)
-                        .background(MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.7f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Frizzy(mood = page.mood, size = if (page.sample == PageSample.NONE) 200.dp else 168.dp)
-                }
+                Frizzy(mood = page.mood, size = 160.dp)
                 when (page.sample) {
-                    PageSample.FRESHNESS -> FreshnessSample(modifier = Modifier.padding(top = 20.dp))
-                    PageSample.FAMILY -> FamilySample(modifier = Modifier.padding(top = 20.dp))
+                    PageSample.FRESHNESS -> FreshnessSample(modifier = Modifier.padding(top = FrizzySpacing.XL))
+                    PageSample.FAMILY -> FamilySample(modifier = Modifier.padding(top = FrizzySpacing.XL))
                     PageSample.NONE -> Unit
                 }
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(FrizzySpacing.XXL))
                 Text(
                     text = stringResource(page.titleRes),
                     style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(FrizzySpacing.S))
                 Text(
                     text = stringResource(page.bodyRes),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
                 )
             }
         }
 
-        PageDots(count = pages.size, current = pagerState.currentPage, modifier = Modifier.align(Alignment.CenterHorizontally))
-        Spacer(modifier = Modifier.height(24.dp))
         FrizzyButton(
             onClick = {
                 if (isLast) finish() else scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
             },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(56.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = FrizzySpacing.ScreenEdge)
+                .height(56.dp),
         ) {
             Text(stringResource(if (isLast) R.string.onboarding_start else R.string.onboarding_next))
         }
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(FrizzySpacing.XL))
     }
 }
 
@@ -186,17 +179,16 @@ private fun FamilySample(modifier: Modifier = Modifier) {
     }
 }
 
+/** How far along the introduction is: one short bar per page, filled up to the current one. */
 @Composable
-private fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ProgressSegments(count: Int, current: Int, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(FrizzySpacing.XS)) {
         repeat(count) { index ->
-            val selected = index == current
-            val width by animateDpAsState(if (selected) 24.dp else 8.dp, label = "dotWidth")
             val color by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                label = "dotColor",
+                if (index <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                label = "segment",
             )
-            Box(modifier = Modifier.height(8.dp).width(width).background(color, CircleShape))
+            Box(modifier = Modifier.weight(1f).height(4.dp).background(color, FrizzyShapes.XS))
         }
     }
 }

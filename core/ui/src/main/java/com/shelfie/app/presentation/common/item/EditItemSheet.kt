@@ -1,7 +1,6 @@
 package com.shelfie.app.presentation.common.item
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
@@ -70,7 +68,10 @@ import com.shelfie.app.presentation.common.parseQuantity
 import com.shelfie.app.presentation.common.shelfieFilterChipColors
 import com.shelfie.app.presentation.designsystem.FrizzyButton
 import com.shelfie.app.presentation.designsystem.FrizzyShapes
+import com.shelfie.app.presentation.designsystem.FrizzyTabs
 import com.shelfie.app.presentation.designsystem.FrizzyTextButton
+import com.shelfie.app.presentation.designsystem.RowDivider
+import com.shelfie.app.presentation.designsystem.SelectRow
 import com.shelfie.app.presentation.theme.extendedColors
 import java.time.Instant
 import java.time.LocalDate
@@ -200,53 +201,38 @@ fun EditItemSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            SectionLabel(R.string.scanner_edit_unit)
-            ChipRow {
-                MeasurementUnit.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == unit,
-                        onClick = { unit = option },
-                        label = { Text(stringResource(option.labelRes)) },
-                        shape = CircleShape,
-                        colors = shelfieFilterChipColors(),
-                    )
-                }
-            }
-
-            SectionLabel(R.string.scanner_edit_category)
-            ChipRow {
-                Category.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == category,
-                        onClick = {
-                            category = option
-                            categoryTouched = true
-                            if (!locationTouched) location = option.defaultLocation
-                            reestimate()
-                        },
-                        label = { Text(stringResource(option.labelRes)) },
-                        shape = CircleShape,
-                        colors = shelfieFilterChipColors(),
-                    )
-                }
+            // Choices as settings-style rows and tabs, not walls of chips (DESIGN.md).
+            Column {
+                SelectRow(
+                    title = stringResource(R.string.scanner_edit_unit),
+                    options = MeasurementUnit.entries.map { it to stringResource(it.labelRes) },
+                    selected = unit,
+                    onSelect = { unit = it },
+                )
+                RowDivider()
+                SelectRow(
+                    title = stringResource(R.string.scanner_edit_category),
+                    options = Category.entries.map { it to stringResource(it.labelRes) },
+                    selected = category,
+                    onSelect = {
+                        category = it
+                        categoryTouched = true
+                        if (!locationTouched) location = it.defaultLocation
+                        reestimate()
+                    },
+                )
             }
 
             SectionLabel(R.string.edit_location)
-            ChipRow {
-                StorageLocation.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == location,
-                        onClick = {
-                            location = option
-                            locationTouched = true
-                            reestimate()
-                        },
-                        label = { Text(stringResource(option.labelRes)) },
-                        shape = CircleShape,
-                        colors = shelfieFilterChipColors(),
-                    )
-                }
-            }
+            FrizzyTabs(
+                labels = StorageLocation.entries.map { stringResource(it.labelRes) },
+                selectedIndex = StorageLocation.entries.indexOf(location),
+                onSelect = {
+                    location = StorageLocation.entries[it]
+                    locationTouched = true
+                    reestimate()
+                },
+            )
 
             ExpiryPicker(
                 expiry = LocalDate.ofEpochDay(expiryEpochDay),
@@ -290,15 +276,6 @@ fun EditItemSheet(
             }
         }
     }
-}
-
-/** Options in one line that scrolls sideways, so long lists don't make the form tall. */
-@Composable
-private fun ChipRow(content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) { content() }
 }
 
 @Composable
@@ -385,7 +362,7 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
             }
             Surface(
                 onClick = { showCalendar = true },
-                shape = CircleShape,
+                shape = FrizzyShapes.M,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, MaterialTheme.extendedColors.glassBorder),
                 modifier = Modifier
@@ -448,7 +425,7 @@ private fun ExpiryPicker(expiry: LocalDate, onExpiryChange: (LocalDate) -> Unit,
                     selected = expiry == date,
                     onClick = { onExpiryChange(date) },
                     label = { Text(stringResource(labelRes)) },
-                    shape = CircleShape,
+                    shape = FrizzyShapes.S,
                     colors = shelfieFilterChipColors(),
                 )
             }

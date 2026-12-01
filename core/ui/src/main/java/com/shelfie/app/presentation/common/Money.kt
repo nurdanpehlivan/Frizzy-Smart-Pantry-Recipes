@@ -21,7 +21,12 @@ val COMMON_CURRENCIES = listOf("TRY", "EUR", "USD", "GBP")
  */
 fun resolveCurrency(code: String?, phoneCountry: String? = null): Currency {
     code?.let { picked -> runCatching { Currency.getInstance(picked) }.getOrNull()?.let { return it } }
-    val region = sequenceOf(phoneCountry, Locale.getDefault().country, Resources.getSystem().configuration.locales[0].country)
+    // Lazy: later sources are only read when the earlier ones have no country.
+    val region = sequence {
+        yield(phoneCountry)
+        yield(Locale.getDefault().country)
+        yield(Resources.getSystem().configuration.locales[0].country)
+    }
         .filterNotNull()
         .firstOrNull { it.isNotBlank() }
         ?.uppercase(Locale.ROOT)

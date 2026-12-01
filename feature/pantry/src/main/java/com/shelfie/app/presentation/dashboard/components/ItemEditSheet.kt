@@ -40,17 +40,17 @@ fun ItemEditSheet(item: PantryItem, onIntent: (DashboardIntent) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                QuickAction("½ " + stringResource(R.string.dashboard_action_use_half)) { onIntent(DashboardIntent.UseHalf(item.id)) }
+                QuickAction(stringResource(R.string.dashboard_action_use_half)) { onIntent(DashboardIntent.UseHalf(item.id)) }
                 when {
                     item.location == StorageLocation.FREEZER ->
-                        QuickAction("💧 " + stringResource(R.string.dashboard_action_thaw)) { onIntent(DashboardIntent.Thaw(item.id)) }
+                        QuickAction(stringResource(R.string.dashboard_action_thaw)) { onIntent(DashboardIntent.Thaw(item.id)) }
                     item.canFreeze ->
-                        QuickAction("❄ " + stringResource(R.string.dashboard_action_freeze)) { onIntent(DashboardIntent.Freeze(item.id)) }
+                        QuickAction(stringResource(R.string.dashboard_action_freeze)) { onIntent(DashboardIntent.Freeze(item.id)) }
                 }
                 if (item.canMarkOpened(today)) {
-                    QuickAction("📦 " + stringResource(R.string.dashboard_action_opened)) { onIntent(DashboardIntent.MarkOpened(item.id)) }
+                    QuickAction(stringResource(R.string.dashboard_action_opened)) { onIntent(DashboardIntent.MarkOpened(item.id)) }
                 }
-                QuickAction("🛒 " + stringResource(R.string.dashboard_action_add_to_list)) {
+                QuickAction(stringResource(R.string.dashboard_action_add_to_list)) {
                     onIntent(DashboardIntent.AddToShoppingList(item.id))
                 }
             }

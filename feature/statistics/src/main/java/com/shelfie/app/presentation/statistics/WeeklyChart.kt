@@ -62,9 +62,7 @@ fun WeeklyChart(weeks: List<WeekStatistics>, modifier: Modifier = Modifier) {
     var selected by rememberSaveable(weeks.size) { mutableIntStateOf(weeks.lastIndex) }
     val selectedWeek = weeks[selected.coerceIn(weeks.indices)]
 
-    val maxValue = weeks.maxOf { it.rescued + it.wasted }
-    // Round the axis up to a tidy number so the gridlines land on whole items.
-    val axisMax = niceCeiling(maxValue)
+    val axisMax = stackedAxisMax(weeks)
 
     val rescuedLabel = stringResource(R.string.stats_legend_rescued)
     val wastedLabel = stringResource(R.string.stats_legend_wasted)
@@ -211,6 +209,12 @@ private fun LegendEntry(color: Color, label: String) {
         Text(text = label, style = MaterialTheme.typography.labelLarge)
     }
 }
+
+/**
+ * The y-axis top for stacked bars: the tallest week counts eaten and thrown away together,
+ * rounded up to a tidy number so the gridlines land on whole items.
+ */
+internal fun stackedAxisMax(weeks: List<WeekStatistics>): Int = niceCeiling(weeks.maxOfOrNull { it.rescued + it.wasted } ?: 0)
 
 /** Smallest even number ≥ [value] (at least 2), so the half gridline is a whole number. */
 internal fun niceCeiling(value: Int): Int {

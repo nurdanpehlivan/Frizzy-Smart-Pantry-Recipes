@@ -14,16 +14,7 @@
 
     <!-- Dashboard -->
     <string name="dashboard_title">Kilerim</string>
-    <plurals name="dashboard_summary_title">
-        <item quantity="one">Bozulmak üzere olan %d ürün</item>
-        <item quantity="other">Bozulmak üzere olan %d ürün</item>
-    </plurals>
-    <string name="dashboard_summary_ring_caption">acil</string>
-    <string name="dashboard_filter_all">Tümü %1$d</string>
-    <string name="dashboard_swipe_hint">Tükettiğin ürünü sağa, çöpe gideni sola kaydır.</string>
     <string name="dashboard_group_empty">Bu grupta ürün yok.</string>
-    <string name="dashboard_item_summary">%1$s %2$s, %3$s</string>
-    <string name="dashboard_badge_urgent">Acil</string>
     <string name="dashboard_expires_today">Bugün son gün</string>
     <string name="dashboard_expires_tomorrow">Yarın</string>
     <plurals name="dashboard_days_left">
@@ -50,8 +41,6 @@
 
     <!-- Scanner -->
     <string name="scanner_title">Fotoğrafla ekle</string>
-    <string name="scanner_idle_title">Rafında neler var?</string>
-    <string name="scanner_idle_subtitle">Buzdolabının, kilerinin ya da fişinin fotoğrafını çek; içindeki yiyecekleri senin için listeleyelim.</string>
     <string name="scanner_action_take_photo">Fotoğraf çek</string>
     <string name="scanner_action_pick_photo">Galeriden seç</string>
     <string name="scanner_analyzing">Ürünler tespit ediliyor…</string>
@@ -144,15 +133,8 @@
     <string name="dashboard_rescue_title">Bunları yemeğe dönüştür</string>
     <string name="dashboard_rescue_subtitle">Bozulmak üzere olanlarla 15 dakikalık tarif</string>
     <string name="dashboard_rescue_action">Tarif al</string>
-    <string name="dashboard_subtitle">Buzdolabın, dondurucun ve kilerin tek yerde</string>
-    <string name="dashboard_use_soon">Tüketilmesi gerekenler</string>
     <string name="dashboard_quick_add">Hızlı ekle</string>
-    <string name="dashboard_show_all">Tümünü göster</string>
     <!-- Unit shown next to a big count, so it carries no number itself. -->
-    <plurals name="dashboard_product_count">
-        <item quantity="one">ürün</item>
-        <item quantity="other">ürün</item>
-    </plurals>
 
     <string name="error_daily_quota">Bugünkü ücretsiz yapay zekâ kotası doldu. Yarın sıfırlanır; istersen Google AI Studio\'dan faturalandırmayı açabilirsin.</string>
 
@@ -175,7 +157,6 @@
     <string name="tab_recipes">Tarifler</string>
     <string name="tab_family">Aile</string>
     <string name="tab_shopping">Alışveriş</string>
-    <string name="tab_statistics">İstatistik</string>
 
     <!-- Recipe: history actions -->
     <string name="recipe_action_favorite">Favorilere ekle</string>
@@ -231,7 +212,6 @@
     <string name="stats_tile_rescued">zamanında tüketildi</string>
     <string name="stats_tile_wasted">çöpe gitti</string>
     <string name="stats_tile_savings">tahmini tasarruf</string>
-    <string name="stats_tile_savings_detail">tahmini tasarruf, %1$d ürün son anda kurtarıldı</string>
     <string name="stats_savings_rescued">%1$d ürün son anda kurtarıldı</string>
     <string name="stats_tile_wasted_value">çöpe giden değer</string>
     <string name="stats_breakdown_open">Ayrıntıları göster</string>
@@ -263,7 +243,6 @@
     <string name="settings_notifications_hint">Bozulmak üzere olan ürünler için hızlı bir tarif.</string>
     <string name="settings_reminder_hint">Android pil tasarrufu için bildirimi biraz geciktirebilir.</string>
     <string name="settings_section_freshness">Tazelik</string>
-    <string name="settings_critical_days">Bir ürün kritik sayılsın, kalan süre en fazla</string>
     <plurals name="settings_days">
         <item quantity="one">%d gün</item>
         <item quantity="other">%d gün</item>
@@ -284,15 +263,6 @@
     <string name="add_item_saved">%1$s kilerine eklendi</string>
 
     <!-- Frizzy, the mascot -->
-    <string name="mascot_name">Frizzy</string>
-    <string name="greeting_morning">Günaydın!</string>
-    <string name="greeting_afternoon">Merhaba!</string>
-    <string name="greeting_evening">İyi akşamlar!</string>
-    <plurals name="frizzy_critical">
-        <item quantity="one">Bugün %d ürün seni bekliyor. Bozulmadan pişirelim!</item>
-        <item quantity="other">Bugün %d ürün seni bekliyor. Bozulmadan pişirelim!</item>
-    </plurals>
-    <string name="frizzy_all_fresh">Buradaki her şey taze. Harika gidiyorsun!</string>
 
     <!-- Onboarding -->
     <string name="onboarding_skip">Geç</string>
@@ -389,8 +359,6 @@
     <string name="picker_empty">Kilerinde pişirmeye uygun ürün kalmamış.</string>
     <string name="picker_hint">En fazla %1$d ürün seç; hepsini kullanan hızlı bir tarif hazırlayalım.</string>
     <string name="picker_entry_title">Elimdekilerle tarif</string>
-    <string name="picker_entry_subtitle">Kilerinden istediğin ürünleri seç, onlarla tarif yapalım.</string>
-    <string name="scanner_source_receipt">Fiş</string>
     <plurals name="picker_create">
         <item quantity="one">%d malzemeyle tarif yap</item>
         <item quantity="other">%d malzemeyle tarif yap</item>
@@ -398,7 +366,6 @@
 
     <!-- Weekly meal plan. -->
     <string name="plan_title">Haftalık plan</string>
-    <string name="plan_entry_subtitle">Haftanın öğünlerini tariflerinle planla.</string>
     <string name="plan_today">Bugün</string>
     <string name="plan_add">Ekle</string>
     <string name="plan_add_missing">Haftanın eksiklerini listeye ekle</string>
@@ -489,10 +456,6 @@
         <item quantity="one">%d ürün kilere eklendi</item>
         <item quantity="other">%d ürün kilere eklendi</item>
     </plurals>
-    <plurals name="shopping_stock_up_all">
-        <item quantity="one">%d ürünü kilere ekle</item>
-        <item quantity="other">%d ürünü kilere ekle</item>
-    </plurals>
 
     <!-- Cooking timer and leftovers. -->
     <string name="recipe_timer_done">Süre doldu! Yeniden başlatmak için dokun</string>
@@ -535,15 +498,12 @@
     <string name="scanner_spoiled_keep">Yine de ekle</string>
     <string name="scanner_spoiled_discard">Atıyorum</string>
     <string name="scanner_spoiled_discarded">Atıldı, istatistiklerine işlendi</string>
-    <string name="dashboard_freshness_title">Kilerin bir bakışta</string>
-    <string name="dashboard_freshness_bar">%1$d güvende, %2$d dikkat, %3$d kritik</string>
     <plurals name="dashboard_product_count_total">
         <item quantity="one">%d ürün</item>
         <item quantity="other">%d ürün</item>
     </plurals>
     <string name="settings_language_title">Dil</string>
     <string name="settings_language_system">Telefonun dili</string>
-    <string name="settings_language_hint">Frizzy telefonunun dilinde açılır; o dil listede yoksa İngilizce. Sadece Frizzy için değiştirmek istersen birini seç.</string>
     <string name="household_code_ready">Davet kodu %1$s hazır. Yukarıdan giriş yap ya da hesap oluştur, sonra Katıl\'a dokun.</string>
     <string name="household_error_full_free">Bu hane dolu: ücretsiz hanede 2 kişi olabilir. Premium ile 6 kişiye kadar.</string>
     <string name="household_limit">Hanende en fazla %1$d kişi olabilir. Premium ile 6 kişi.</string>
@@ -604,7 +564,6 @@
     <string name="activity_kind_shopping">Alışveriş</string>
     <string name="activity_kind_recipes">Tarifler</string>
     <string name="family_subtitle">Kileri evdekilerle paylaş</string>
-    <string name="household_hero_title">Hanen</string>
     <string name="household_members_count">%1$d / %2$d kişi</string>
     <string name="household_role_owner">Hane sahibi</string>
     <string name="household_role_member">Üye</string>
@@ -648,14 +607,11 @@
         <item quantity="one">%d ürün seni bekliyor</item>
         <item quantity="other">%d ürün seni bekliyor</item>
     </plurals>
-    <string name="dashboard_hero_critical_message">Bozulmadan ye ya da pişir.</string>
     <plurals name="dashboard_hero_warning_title">
         <item quantity="one">Bu hafta %d ürün tüketilmeli</item>
         <item quantity="other">Bu hafta %d ürün tüketilmeli</item>
     </plurals>
-    <string name="dashboard_hero_warning_message">Acil bir şey yok. Olunca sana haber veririm.</string>
     <string name="dashboard_hero_fresh_title">Her şey taze!</string>
-    <string name="dashboard_hero_fresh_message">Şu an seni bekleyen bir şey yok. Ben göz kulak oluyorum.</string>
     <string name="dashboard_use_today">Önce bunlar</string>
     <string name="dashboard_action_eaten_item">%1$s yendi olarak işaretle</string>
     <string name="dashboard_action_cook_item">%1$s ile pişir</string>
@@ -665,7 +621,6 @@
         <item quantity="one">%d ürün alındı</item>
         <item quantity="other">%d ürün alındı</item>
     </plurals>
-    <string name="shopping_tag_recipe">Tarif</string>
     <string name="shopping_for_recipe">Tarif için</string>
     <string name="shopping_deleted">%1$s listeden çıkarıldı</string>
     <string name="shopping_added_by">Ekleyen: %1$s</string>
@@ -718,12 +673,7 @@
     </plurals>
 
     <!-- Scanner v2: what a photo can show, and a framing tip. -->
-    <string name="scanner_source_fridge_hint">Raflar ve kapak</string>
-    <string name="scanner_source_pantry_hint">Dolaplar</string>
-    <string name="scanner_source_receipt_hint">Alışverişten sonra</string>
-    <string name="scanner_tip">İpucu: İyi ışık ve her seferinde bir raf en iyi sonucu verir.</string>
     <string name="scanner_hint_short">Buzdolabı, kiler ya da fiş: iyi ışıkta tek raf en iyisi.</string>
-    <string name="scanner_sources_title">Neyin fotoğrafını çekebilirsin</string>
     <string name="edit_preview_placeholder">Yeni ürün</string>
 
     <!-- Frizzy's sprout: grows with the waste-free streak (statistics). -->
@@ -734,10 +684,6 @@
     <plurals name="stats_sprout_stage_day">
         <item quantity="one">%d. gün</item>
         <item quantity="other">%d. gün</item>
-    </plurals>
-    <plurals name="stats_sprout_next">
-        <item quantity="one">%d gün sonra Frizzy\'nin filizi büyüyecek.</item>
-        <item quantity="other">%d gün sonra Frizzy\'nin filizi büyüyecek.</item>
     </plurals>
     <plurals name="stats_sprout_next_short">
         <item quantity="one">%1$d gün sonra %2$s</item>
