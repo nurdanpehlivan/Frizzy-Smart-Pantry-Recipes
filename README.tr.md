@@ -8,6 +8,10 @@ Buzdolabı maskotumuz Frizzy, yiyecekler bozulmadan seni uyarır ve bozulmak üz
 gerçek tariflere dönüştürür.
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.nurdanpehlivan.shelfie"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/tr_badge_web_generic.png" height="80" alt="Google Play'den indirin"></a>
+</p>
+
+<p align="center">
   <img src="store-assets/tr/tanitim-grafigi-1024x500-v2.png" width="720" alt="Frizzy: kilerini takip et, israfı bitir">
 </p>
 

@@ -7,6 +7,10 @@ fridge, a shelf or a receipt and the items are added with their use-by dates; Fr
 mascot, reminds you before food spoils and turns what's about to go off into quick, real recipes.
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.nurdanpehlivan.shelfie"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80" alt="Get it on Google Play"></a>
+</p>
+
+<p align="center">
   <img src="store-assets/en/feature-graphic-1024x500-v2.png" width="720" alt="Frizzy: track your pantry, waste less">
 </p>
 
